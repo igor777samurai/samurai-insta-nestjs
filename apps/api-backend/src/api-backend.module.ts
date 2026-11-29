@@ -6,13 +6,14 @@ import { Module } from '@nestjs/common';
 import { TestController } from './api/controller/test.controller';
 import { DatabaseController } from './api/controller/database.controller';
 import { FilesController } from './api/controller/files.controller';
+import { OAuthModule } from './oauth/oauth.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-
+    OAuthModule,
     ClientsModule.register([
       {
         name: 'AUTH_SERVICE',

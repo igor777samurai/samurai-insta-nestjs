@@ -30,6 +30,13 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
       });
     }
 
+    if (!user.passwordHash) {
+      throw new RpcException({
+        statusCode: 401,
+        message: 'Invalid email or password',
+      });
+    }
+
     const isPasswordValid = await this.passwordHashService.verify(
       user.passwordHash,
       password,

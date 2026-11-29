@@ -18,6 +18,7 @@ import { VerifyActiveSessionQuery } from '../../application/queries/verify-activ
 import { GetUserDevicesQuery } from '../../application/queries/get-user-devices.query';
 import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device-session.command';
 import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device-sessions.command';
+import { OAuthLoginCommand } from '../../application/commands/oauth-login.command';
 
 
 @Controller()
@@ -172,5 +173,27 @@ export class AuthMessageController {
     };
   }
 
+  @MessagePattern({ cmd: 'auth.oauth-login' })
+  async oauthLogin(
+    @Payload()
+    data: {
+      provider: 'GOOGLE' | 'GITHUB';
+      providerAccountId: string;
+      email: string;
+      emailVerified: boolean;
+      name: string;
+      avatarUrl?: string | null;
+      userAgent?: string;
+      ipAddress?: string;
+    },
+  ) {
+    return this.commandBus.execute(
+      new OAuthLoginCommand({
+        ...data,
+        userAgent: data.userAgent ?? 'Unknown',
+        ipAddress: data.ipAddress ?? 'Unknown',
+      }),
+    );
+  }
 
 }

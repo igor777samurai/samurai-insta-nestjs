@@ -72,8 +72,11 @@ export class RegisterUserHandler
     const { token, tokenData } =
       this.emailVerificationService.createTokenData();
 
+    const normalizedUsername = username.trim();
+
     const user = await this.authRepository.createUserWithEmailVerificationToken(
       {
+        username: normalizedUsername,
         name: username.trim(),
         email: normalizedEmail,
         passwordHash,
@@ -92,7 +95,8 @@ export class RegisterUserHandler
 
     return {
       id: user.id,
-      username: user.name,
+      username: user.username,
+      name: user.name,
       email: user.email,
       isEmailVerified: user.isEmailVerified,
     };

@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../core/prisma.service';
 
 export interface CreateAuthUserData {
+  username: string;
   name: string;
   email: string;
-  passwordHash: string;
+  passwordHash: string | null;
 }
 
 export interface CreateRefreshTokenData {
@@ -24,6 +25,14 @@ export interface CreatePasswordResetTokenData {
   tokenHash: string;
   expiresAt: Date;
   userId: number;
+}
+
+export interface CreateOAuthUserData {
+  provider: 'GOOGLE' | 'GITHUB';
+  providerAccountId: string;
+  email: string;
+  name: string;
+  avatarUrl?: string | null;
 }
 
 @Injectable()
@@ -47,6 +56,7 @@ export class PrismaAuthRepository {
       data,
       select: {
         id: true,
+        username: true,
         name: true,
         email: true,
         createdAt: true,
@@ -129,6 +139,7 @@ export class PrismaAuthRepository {
         data: userData,
         select: {
           id: true,
+          username: true,
           name: true,
           email: true,
           createdAt: true,
@@ -316,5 +327,87 @@ export class PrismaAuthRepository {
         revokedAt: new Date(),
       },
     });
+  }
+
+  async findOAuthAccount(
+    provider: 'GOOGLE' | 'GITHUB',
+    providerAccountId: string,
+  ) {
+    return this.prisma.oAuthAccount.findUnique({
+      where: {
+        provider_providerAccountId: {
+          provider,
+          providerAccountId,
+        },
+      },
+      include: {
+        user: true,
+      },
+    });
+  }
+
+  async generateUsername(): Promise<string> {
+    const users = await this.prisma.user.findMany({
+      where: {
+        username: {
+          startsWith: 'client',
+        },
+      },
+      select: {
+        username: true,
+      },
+    });
+
+    const maxNumber = users.reduce((max, user) => {
+      const match = user.username?.match(/^client(\d+)$/);
+      const number = match ? Number(match[1]) : 0;
+
+      return Math.max(max, number);
+    }, 0);
+
+    return `client${maxNumber + 1}`;
+  }
+
+  async createOAuthUser(data: CreateOAuthUserData) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        return await this.prisma.$transaction(async (tx) => {
+          const username = await this.generateUsername();
+
+          const user = await tx.user.create({
+            data: {
+              username,
+              name: data.name,
+              email: data.email,
+              passwordHash: null,
+              avatarUrl: data.avatarUrl ?? null,
+              isEmailVerified: true,
+            },
+          });
+
+          await tx.oAuthAccount.create({
+            data: {
+              provider: data.provider,
+              providerAccountId: data.providerAccountId,
+              email: data.email,
+              userId: user.id,
+            },
+          });
+
+          return user;
+        });
+      } catch (error) {
+        const isUniqueConflict =
+          error instanceof Error &&
+          'code' in error &&
+          error.code === 'P2002';
+
+        if (!isUniqueConflict || attempt === 4) {
+          throw error;
+        }
+      }
+    }
+
+    throw new Error('Failed to generate a unique username');
   }
 }

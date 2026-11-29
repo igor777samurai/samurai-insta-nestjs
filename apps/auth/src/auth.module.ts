@@ -24,6 +24,7 @@ import { VerifyActiveSessionHandler } from './application/queries/verify-active-
 import { GetUserDevicesHandler } from './application/queries/get-user-devices.handler';
 import { RevokeDeviceSessionHandler } from './application/commands/revoke-device-session.handler';
 import { RevokeOtherDeviceSessionsHandler } from './application/commands/revoke-other-device-sessions.handler';
+import { OAuthLoginHandler } from './application/commands/oauth-login.handler';
 
 @Module({
   imports: [
@@ -63,7 +64,8 @@ import { RevokeOtherDeviceSessionsHandler } from './application/commands/revoke-
     GetUserDevicesHandler,
     RevokeDeviceSessionHandler,
     RevokeOtherDeviceSessionsHandler,
-    
+    OAuthLoginHandler,
+
     ResetDatabaseHandler,
 
     GetMeHandler,
