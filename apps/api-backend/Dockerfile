@@ -24,4 +24,5 @@ RUN npm run build:${SERVICE}
 
 EXPOSE ${PORT}
 
-CMD npm run 'start:api-backend'
+#CMD npm run 'start:api-backend'
+CMD ["sh", "-c", "npm run start:${SERVICE}:prod"]
