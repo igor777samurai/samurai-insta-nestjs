@@ -92,3 +92,11 @@ action: 'register',
 script.onerror = () => console.error('Google reCAPTCHA failed to load');
 
 document.head.appendChild(script);
+
+
+
+# DEPLOY
+
+run build production api-backend
+run build production auth
+run build production files

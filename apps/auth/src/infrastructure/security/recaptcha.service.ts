@@ -14,7 +14,7 @@ interface RecaptchaVerifyResponse {
 export class RecaptchaService {
   constructor(private readonly configService: ConfigService) {}
 
-  async verify(token: string): Promise<boolean> {
+  async verifyForgotPassword(token: string): Promise<boolean> {
     const secretKey =
       this.configService.getOrThrow<string>('RECAPTCHA_SECRET_KEY');
 

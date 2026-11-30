@@ -7,6 +7,7 @@ import {
   ValidationOptions,
   ValidationArguments,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 function Match(property: string, validationOptions?: ValidationOptions) {
   return (object: object, propertyName: string) => {
@@ -27,15 +28,18 @@ function Match(property: string, validationOptions?: ValidationOptions) {
 }
 
 export class ResetPasswordDto {
+  @ApiProperty({ example: 'token-from-email' })
   @IsString()
   @IsNotEmpty()
   token: string;
 
+  @ApiProperty({ example: 'NewPassword123' })
   @IsString()
   @MinLength(8)
   @MaxLength(128)
   newPassword: string;
 
+  @ApiProperty({ example: 'NewPassword123' })
   @IsString()
   @IsNotEmpty()
   @Match('newPassword', {

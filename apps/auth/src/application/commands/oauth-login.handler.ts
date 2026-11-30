@@ -28,7 +28,7 @@ export class OAuthLoginHandler
       ipAddress,
     } = command.data;
 
-    if (!emailVerified) {
+    if (!emailVerified) { 
       throw new RpcException({
         statusCode: 403,
         message: 'Your email address must be verified by the OAuth provider.',
