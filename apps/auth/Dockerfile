@@ -25,4 +25,5 @@ RUN npm run build:${SERVICE}
 
 EXPOSE ${PORT}
 
-CMD npm run 'start:auth'
+#CMD npm run 'start:auth'
+CMD ["sh", "-c", "npm run start:${SERVICE}:prod"]
