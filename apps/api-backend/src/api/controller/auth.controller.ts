@@ -214,8 +214,7 @@
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({
       summary: 'User logout',
-      description:
-        'Revokes refresh token and clears refresh token cookie.',
+      description: 'Revokes refresh token and clears refresh token cookie.',
     })
     @ApiCookieAuth('refreshToken')
     @ApiNoContentResponse({
@@ -233,10 +232,12 @@
     ) {
       const refreshToken = request.cookies?.refreshToken;
 
+      // Temporary diagnostics
+      console.log('[LOGOUT] Cookie header received:', !!request.headers.cookie);
+      console.log('[LOGOUT] Refresh token received:', !!refreshToken);
+
       if (!refreshToken) {
-        throw new UnauthorizedException(
-          'Refresh token is missing',
-        );
+        throw new UnauthorizedException('Refresh token is missing');
       }
 
       await firstValueFrom(
@@ -247,7 +248,12 @@
           )
           .pipe(
             catchError((error) => {
-              if (error.statusCode === 401) {
+              console.error('[LOGOUT] Auth service error:', {
+                statusCode: error?.statusCode,
+                message: error?.message,
+              });
+
+              if (error?.statusCode === 401) {
                 return throwError(
                   () =>
                     new UnauthorizedException(
@@ -266,9 +272,11 @@
       response.clearCookie('refreshToken', {
         httpOnly: true,
         secure: true,
-        sameSite: 'strict',
+        sameSite: 'none',
         path: '/api/v1/auth',
       });
+
+      console.log('[LOGOUT] Successfully logged out');
     }
 
     // GET CURRENT USER
