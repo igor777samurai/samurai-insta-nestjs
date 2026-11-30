@@ -199,7 +199,7 @@
       response.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'none',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path: '/api/v1/auth',
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
@@ -271,8 +271,8 @@
 
       response.clearCookie('refreshToken', {
         httpOnly: true,
-        secure: true,
-        sameSite: 'none',
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path: '/api/v1/auth',
       });
 
