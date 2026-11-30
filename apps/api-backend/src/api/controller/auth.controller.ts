@@ -199,7 +199,7 @@
       response.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'none',
         path: '/api/v1/auth',
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
