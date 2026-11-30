@@ -549,7 +549,10 @@
         this.authClient
           .send(
             { cmd: 'auth.forgot-password' },
-            { email: dto.email },
+            {
+              email: dto.email,
+              recaptchaToken: dto.recaptchaToken,
+            },
           )
           .pipe(
             catchError((error) => {

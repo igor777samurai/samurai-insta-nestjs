@@ -50,7 +50,6 @@ export class AuthMessageController {
         password: dto.password,
         passwordConfirmation: dto.passwordConfirmation,
         acceptedTerms: dto.acceptedTerms,
-        recaptchaToken: dto.recaptchaToken,
       }),
     );
   }
@@ -147,13 +146,16 @@ export class AuthMessageController {
   }
 
   @MessagePattern({ cmd: 'auth.forgot-password' })
-  async forgotPassword(@Payload() data: { email: string }) {
+  async forgotPassword(
+    @Payload() data: { email: string; recaptchaToken: string },
+  ) {
     await this.commandBus.execute(
-      new ForgotPasswordCommand(data.email),
+      new ForgotPasswordCommand(data.email, data.recaptchaToken),
     );
 
     return {
-      message: 'If an account with this email exists, a password reset link has been sent.',
+      message:
+        'If an account with this email exists, a password reset link has been sent.',
     };
   }
 
