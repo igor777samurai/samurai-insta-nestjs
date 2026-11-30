@@ -265,7 +265,7 @@
 
       response.clearCookie('refreshToken', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: true,
         sameSite: 'strict',
         path: '/api/v1/auth',
       });
