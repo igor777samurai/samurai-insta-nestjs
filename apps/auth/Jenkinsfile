@@ -22,14 +22,13 @@ pipeline {
         }
     stage('Unit tests') {
         steps {
-            sh '''
-                export NVM_DIR="$HOME/.nvm"
-                [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-                nvm use --lts
-
-                npm ci
-                npm test -- --config apps/auth/test/jest-unit.json --runInBand
-            '''
+            script {
+                docker.image('node:24-alpine').inside {
+                    sh 'node --version'
+                    sh 'npm ci'
+                    sh 'npm test -- --config apps/auth/test/jest-unit.json --runInBand'
+                }
+            }
         }
     }
 //         stage('e2e tests') {
