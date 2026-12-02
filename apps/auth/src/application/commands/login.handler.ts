@@ -75,7 +75,6 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
     ]);
 
     const tokenHash = this.tokenHashService.hash(refreshToken);
-    console.log('[LOGIN] Refresh hash:', tokenHash);
     await this.authRepository.createRefreshToken({
       tokenHash,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
