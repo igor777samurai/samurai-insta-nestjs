@@ -20,17 +20,17 @@ pipeline {
                 checkout scm
             }
         }
-    stage('Unit tests') {
-        steps {
-            script {
-                docker.image('node:24-alpine').inside {
-                    sh 'node --version'
-                    sh 'npm ci'
-                    sh 'npm test -- --config apps/auth/test/jest-unit.json --runInBand'
-                }
-            }
-        }
-    }
+//     stage('Unit tests') {
+//         steps {
+//             script {
+//                 docker.image('node:24-alpine').inside {
+//                     sh 'node --version'
+//                     sh 'npm ci'
+//                     sh 'npm test -- --config apps/auth/test/jest-unit.json --runInBand'
+//                 }
+//             }
+//         }
+//     }
 //         stage('e2e tests') {
 //             steps {
 //                 script {

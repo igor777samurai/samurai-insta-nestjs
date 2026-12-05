@@ -6,11 +6,6 @@ metadata:
   labels:
     app: PROJECT
 spec:
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 0
-      maxUnavailable: 1
   selector:
     matchLabels:
       project: PROJECT
