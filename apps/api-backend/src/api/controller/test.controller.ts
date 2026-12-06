@@ -1,14 +1,24 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
 
 @Controller('test')
 export class TestController {
-  @Get()
-  test() {
+  constructor(
+    @Inject('TEST_SERVICE')
+    private readonly testClient: ClientProxy,
+  ) {}
 
-    console.log('[TEST] api-backend work!!!');
+  @Get()
+  async test() {
+    const response = await firstValueFrom(
+      this.testClient.send({ cmd: 'test.ping' }, {}).pipe(timeout(5000)),
+    );
+
     return {
       status: 'ok',
-      message: 'API Backend is working!',
+      service: 'test',
+      response,
     };
   }
 }
