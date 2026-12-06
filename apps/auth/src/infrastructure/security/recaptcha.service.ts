@@ -56,7 +56,7 @@ export class RecaptchaService {
 
       return (
         result.success === true &&
-        result.action === 'register' &&
+        result.action === 'password_reset' &&
         (result.score ?? 0) >= 0.5 &&
         allowedHostnames.includes(result.hostname ?? '')
       );
