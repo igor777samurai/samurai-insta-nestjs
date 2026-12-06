@@ -41,6 +41,9 @@
       "path": "./apps/files/tsconfig.app.json"
     },
     {
+      "path": "./apps/posts/tsconfig.app.json"
+    },
+    {
       "path": "./tsconfig.spec.json"
     }
   ]
