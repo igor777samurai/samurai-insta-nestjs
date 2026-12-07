@@ -31,6 +31,14 @@ import { OAuthModule } from './oauth/oauth.module';
           port: Number(process.env.FILE_SERVICE_PORT || '4486'),
         },
       },
+      {
+        name: 'TEST_SERVICE',
+        transport: Transport.TCP,
+        options: {
+          host: (process.env.TEST_SERVICE_HOST || '127.0.0.1').trim(),
+          port: Number(process.env.TEST_SERVICE_PORT || '4490'),
+        },
+      },
     ]),
   ],
   controllers: [
