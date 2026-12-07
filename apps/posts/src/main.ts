@@ -3,7 +3,7 @@ import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { PostsModule } from './posts.module';
 
 async function bootstrap() {
-  const port = Number(process.env.POSTS_SERVICE_PORT) || 4487;
+    const port = Number(process.env.POSTS_SERVICE_PORT || process.env.PORT) || 4487;
 
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
     PostsModule,
