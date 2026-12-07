@@ -3,7 +3,6 @@ import { FilesModule } from './files.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
-
   const port = Number(process.env.PORT) || 4486;
 
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
@@ -12,7 +11,7 @@ async function bootstrap() {
       transport: Transport.TCP,
       options: {
         host: '0.0.0.0',
-        port: port
+        port: port,
       },
     },
   );
