@@ -1,24 +1,24 @@
 import { NestFactory } from '@nestjs/core';
-import { TestModule } from './test.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { PostsModule } from './posts.module';
 
 async function bootstrap() {
+    const port = Number(process.env.POSTS_SERVICE_PORT || process.env.PORT) || 4487;
+
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
-    TestModule,
+    PostsModule,
     {
       transport: Transport.TCP,
       options: {
         host: '0.0.0.0',
-        port: Number(process.env.TEST_SERVICE_PORT) || 4490,
+        port,
       },
     },
   );
 
   await app.listen();
 
-  console.log(
-    `TEST microservice is running on port ${process.env.TEST_SERVICE_PORT || 4490}`,
-  );
+  console.log(`Posts microservice is running on port ${port}`);
 }
 
 void bootstrap();

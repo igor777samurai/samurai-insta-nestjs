@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: DEPLOYMENT_NAME
+  namespace: NAMESPACE
+  labels:
+    app: PROJECT
+spec:
+  selector:
+    matchLabels:
+      project: PROJECT
+  template:
+    metadata:
+      namespace: NAMESPACE
+      labels:
+        project: PROJECT
+    spec:
+      containers:
+        - name: PROJECT
+          image: REGISTRY_HOSTNAME/PROJECT:TAG_VERSION
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+          ports:
+            - containerPort: PORT_CONTAINER
+          env:
+            - name: POSTS_SERVICE_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: api-posts-production-config-secret
+                  key: POSTS_SERVICE_HOST
+            - name: POSTS_SERVICE_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: api-posts-production-config-secret
+                  key: POSTS_SERVICE_PORT
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: api-posts-production-config-secret
+                  key: DATABASE_URL
+            - name: DIRECT_URL
+              valueFrom:
+                secretKeyRef:
+                  name: api-posts-production-config-secret
+                  key: DIRECT_URL
