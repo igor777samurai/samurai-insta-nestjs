@@ -25,28 +25,23 @@ spec:
           ports:
             - containerPort: PORT_CONTAINER
           env:
-            - name: AUTH_SERVICE_HOST
+            - name: SUPABASE_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: api-backend-production-config-secret
-                  key: AUTH_SERVICE_HOST
-            - name: AUTH_SERVICE_PORT
+                  name: api-files-production-config-secret
+                  key: SUPABASE_SECRET_KEY
+            - name: SUPABASE_STORAGE_BUCKET
               valueFrom:
                 secretKeyRef:
-                  name: api-backend-production-config-secret
-                  key: AUTH_SERVICE_PORT
-            - name: FILE_SERVICE_HOST
+                  name: api-files-production-config-secret
+                  key: SUPABASE_STORAGE_BUCKET
+            - name: SUPABASE_PUBLISHED_KEY
               valueFrom:
                 secretKeyRef:
-                  name: api-backend-production-config-secret
-                  key: FILE_SERVICE_HOST
-            - name: FILE_SERVICE_PORT
+                  name: api-files-production-config-secret
+                  key: SUPABASE_PUBLISHED_KEY
+            - name: SUPABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: api-backend-production-config-secret
-                  key: FILE_SERVICE_PORT
-            - name: TEST_ENV
-              valueFrom:
-                secretKeyRef:
-                  name: api-backend-production-config-secret
-                  key: TEST_ENV
+                  name: api-files-production-config-secret
+                  key: SUPABASE_URL

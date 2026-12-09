@@ -20,28 +20,7 @@ spec:
           image: REGISTRY_HOSTNAME/PROJECT:TAG_VERSION
           securityContext:
             allowPrivilegeEscalation: false
-            runAsNonRoot: true
-            runAsUser: 1000
+            runAsNonRoot: true      # опционально, но хорошая практика
+            runAsUser: 1000         # опционально
           ports:
             - containerPort: PORT_CONTAINER
-          env:
-            - name: POSTS_SERVICE_HOST
-              valueFrom:
-                secretKeyRef:
-                  name: api-posts-production-config-secret
-                  key: POSTS_SERVICE_HOST
-            - name: POSTS_SERVICE_PORT
-              valueFrom:
-                secretKeyRef:
-                  name: api-posts-production-config-secret
-                  key: POSTS_SERVICE_PORT
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: api-posts-production-config-secret
-                  key: DATABASE_URL
-            - name: DIRECT_URL
-              valueFrom:
-                secretKeyRef:
-                  name: api-posts-production-config-secret
-                  key: DIRECT_URL

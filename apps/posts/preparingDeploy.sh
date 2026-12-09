@@ -1,5 +1,5 @@
 #!/bin/bash
-sed -i -e "s/REGISTRY_HOSTNAME/$1/g" ./apps/posts/deployment.yaml
+sed -i -e "s/REGISTRY_HOSTNAME/$1/g"  ./apps/posts/deployment.yaml
 sed -i -e "s/PROJECT/$2/g" ./apps/posts/deployment.yaml
 sed -i -e "s/TAG_VERSION/$3/g" ./apps/posts/deployment.yaml
 sed -i -e "s/DEPLOYMENT_NAME/$4/g" ./apps/posts/deployment.yaml
