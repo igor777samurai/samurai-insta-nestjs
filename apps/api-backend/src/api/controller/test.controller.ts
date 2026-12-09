@@ -7,7 +7,7 @@ export class TestController {
     console.log('[TEST] api-backend work!!!');
 
     return {
-      status: 'new feature!!!!',
+      status: 'new feature',
       message: 'API Backend is working!',
     };
   }
