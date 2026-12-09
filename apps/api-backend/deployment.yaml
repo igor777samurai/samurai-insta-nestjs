@@ -95,6 +95,16 @@ spec:
                 secretKeyRef:
                   name: api-backend-production-config-secret
                   key: REDIS_URL
+            - name: POSTS_SERVICE_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: api-backend-production-config-secret
+                  key: POSTS_SERVICE_HOST
+            - name: POSTS_SERVICE_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: api-backend-production-config-secret
+                  key: POSTS_SERVICE_PORT
             - name: TEST_ENV
               valueFrom:
                 secretKeyRef:

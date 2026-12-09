@@ -1,0 +1,59 @@
+[1mdiff --git a/nest-cli.json b/nest-cli.json[m
+[1mindex 310b633..e421eb6 100644[m
+[1m--- a/nest-cli.json[m
+[1m+++ b/nest-cli.json[m
+[36m@@ -36,6 +36,15 @@[m
+       "compilerOptions": {[m
+         "tsConfigPath": "apps/files/tsconfig.app.json"[m
+       }[m
+[32m+[m[32m    },[m
+[32m+[m[32m    "posts": {[m
+[32m+[m[32m      "type": "application",[m
+[32m+[m[32m      "root": "apps/posts",[m
+[32m+[m[32m      "entryFile": "main",[m
+[32m+[m[32m      "sourceRoot": "apps/posts/src",[m
+[32m+[m[32m      "compilerOptions": {[m
+[32m+[m[32m        "tsConfigPath": "apps/posts/tsconfig.app.json"[m
+[32m+[m[32m      }[m
+     }[m
+   }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/package.json b/package.json[m
+[1mindex 588d458..d3e289f 100644[m
+[1m--- a/package.json[m
+[1m+++ b/package.json[m
+[36m@@ -28,11 +28,10 @@[m
+     "start:dev:all": "concurrently -k -n API,AUTH,FILES \"npm run start:api-backend:dev\" \"npm run start:auth:dev\" \"npm run start:files:dev\"",[m
+     "lint": "oxlint --type-aware apps/ libs/",[m
+     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",[m
+[31m-    "test:auth:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config apps/auth/test/jest-unit.json --watch",[m
+     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",[m
+     "test:cov": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",[m
+     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",[m
+[31m-    "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --projects \"./apps/samurai-insta-nestjs/test/jest-e2e.json\" \"./apps/gateway/test/jest-e2e.json\" \"./apps/api-backend/test/jest-e2e.json\" \"./apps/auth/test/jest-e2e.json\" \"./apps/files/test/jest-e2e.json\" \"./apps/test/test/jest-e2e.json\""[m
+[32m+[m[32m    "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --projects \"./apps/samurai-insta-nestjs/test/jest-e2e.json\" \"./apps/gateway/test/jest-e2e.json\" \"./apps/api-backend/test/jest-e2e.json\" \"./apps/auth/test/jest-e2e.json\" \"./apps/files/test/jest-e2e.json\""[m
+   },[m
+   "dependencies": {[m
+     "@nestjs/common": "^12.0.1",[m
+[36m@@ -95,4 +94,4 @@[m
+     "typescript": "^6.0.2",[m
+     "webpack-node-externals": "^3.0.0"[m
+   }[m
+[31m-}[m
+\ No newline at end of file[m
+[32m+[m[32m}[m
+[1mdiff --git a/tsconfig.json b/tsconfig.json[m
+[1mindex 6f271b4..3a64c3a 100644[m
+[1m--- a/tsconfig.json[m
+[1m+++ b/tsconfig.json[m
+[36m@@ -40,9 +40,6 @@[m
+     {[m
+       "path": "./apps/files/tsconfig.app.json"[m
+     },[m
+[31m-    {[m
+[31m-      "path": "./apps/test/tsconfig.app.json"[m
+[31m-    },[m
+     {[m
+       "path": "./tsconfig.spec.json"[m
+     }[m

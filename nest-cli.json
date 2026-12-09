@@ -37,13 +37,13 @@
         "tsConfigPath": "apps/files/tsconfig.app.json"
       }
     },
-    "test": {
+    "posts": {
       "type": "application",
-      "root": "apps/test",
+      "root": "apps/posts",
       "entryFile": "main",
-      "sourceRoot": "apps/test/src",
+      "sourceRoot": "apps/posts/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/test/tsconfig.app.json"
+        "tsConfigPath": "apps/posts/tsconfig.app.json"
       }
     }
   }
