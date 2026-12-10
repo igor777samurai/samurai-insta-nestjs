@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   PaginatedPostsResult,
   PostsRepository,
-  PostViewDto,
+  PostViewDto, PublicPostViewDto,
 } from '../application/ports/posts.repository';
 import { PostEntity } from '../domain/entity/post.entity';
 import { PrismaService } from '../../../../core/prisma.service';
@@ -121,6 +121,32 @@ export class PrismaPostsRepository extends PostsRepository {
       nextCursor,
       hasMore,
     };
+  }
+
+  async findPublicLatest(limit: number): Promise<PublicPostViewDto[]> {
+    const rows = await this.prisma.post.findMany({
+      include: {
+        images: { orderBy: { order: 'asc' } },
+        author: {
+          select: {
+            id: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],// не знаю с одной стороны есть сортировка по индесу createdAt, а если в одну мс создадут то что ? по id ставить
+      take: limit,
+    });
+
+    return rows.map((row) => ({
+      ...this.toViewDto(row),
+      author: {
+        id: row.author.id,
+        username: row.author.username,
+        avatarUrl: row.author.avatarUrl,
+      },
+    }));
   }
 
   private toViewDto(row: {

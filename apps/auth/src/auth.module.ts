@@ -26,6 +26,7 @@ import { RevokeDeviceSessionHandler } from './application/commands/revoke-device
 import { RevokeOtherDeviceSessionsHandler } from './application/commands/revoke-other-device-sessions.handler';
 import { OAuthLoginHandler } from './application/commands/oauth-login.handler';
 import { ResetPasswordHandler } from './application/commands/reset-password.handler';
+import {GetUsersCountHandler} from "./application/queries/get-users-count.handler";
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { ResetPasswordHandler } from './application/commands/reset-password.hand
     ResetDatabaseHandler,
 
     GetMeHandler,
+    GetUsersCountHandler,
 
   ],
 })

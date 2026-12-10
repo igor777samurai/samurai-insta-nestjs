@@ -410,4 +410,12 @@ export class PrismaAuthRepository {
 
     throw new Error('Failed to generate a unique username');
   }
+
+  async countVerifiedUsers(): Promise<number> {
+    return this.prisma.user.count({
+      where: {
+        isEmailVerified: true,
+      },
+    });
+  }
 }
