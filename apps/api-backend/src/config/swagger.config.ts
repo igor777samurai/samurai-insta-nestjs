@@ -45,7 +45,7 @@ export function setupSwagger(app: INestApplication): void {
       window.grecaptcha.ready(async () => {
         try {
           const token = await window.grecaptcha.execute(siteKey, {
-            action: 'register',
+            action: 'password_reset',
           });
 
           sessionStorage.setItem('recaptchaToken', token);
