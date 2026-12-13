@@ -26,4 +26,7 @@ export abstract class PostsRepository {
     cursor?: number;
     limit: number;
   }): Promise<PaginatedPostsResult>;
+  abstract deleteAllByAuthorId(
+      authorId: number,
+  ): Promise<{ deletedCount: number; fileKeys: string[] }>;
 }

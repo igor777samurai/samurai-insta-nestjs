@@ -144,4 +144,29 @@ export class PrismaPostsRepository extends PostsRepository {
       updatedAt: row.updatedAt,
     };
   }
+
+  // Это для чистки базы
+  async deleteAllByAuthorId(
+      authorId: number,
+  ): Promise<{ deletedCount: number; fileKeys: string[] }> {
+    return this.prisma.$transaction(async (tx) => {
+      const images = await tx.postImage.findMany({
+        where: {
+          post: { authorId },
+        },
+        select: {
+          fileKey: true,
+        },
+      });
+
+      const result = await tx.post.deleteMany({
+        where: { authorId },
+      });
+
+      return {
+        deletedCount: result.count,
+        fileKeys: images.map((img) => img.fileKey),
+      };
+    });
+  }
 }
