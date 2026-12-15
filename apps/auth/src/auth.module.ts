@@ -15,7 +15,6 @@ import { GetMeHandler } from './application/queries/get-me.handler';
 import { EmailVerificationService } from './infrastructure/security/email-verification.service';
 import { VerifyEmailHandler } from './application/commands/verify-email.handler';
 import { NodemailerService } from './infrastructure/email/nodemailer.service';
-import { ResetDatabaseHandler } from './application/commands/reset-database.handler';
 import { ForgotPasswordHandler } from './application/commands/forgot-password.handler';
 import { PasswordResetService } from './infrastructure/security/password-reset.service';
 import { PasswordHashService } from './infrastructure/security/password-hash.service';
@@ -67,11 +66,7 @@ import { ResetPasswordHandler } from './application/commands/reset-password.hand
     RevokeOtherDeviceSessionsHandler,
     OAuthLoginHandler,
     ResetPasswordHandler,
-
-    ResetDatabaseHandler,
-
     GetMeHandler,
-
   ],
 })
 export class AuthModule {}
