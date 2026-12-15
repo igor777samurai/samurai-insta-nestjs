@@ -15,6 +15,16 @@ export interface PaginatedPostsResult {
   hasMore: boolean;
 }
 
+export interface PostAuthorViewDto {
+  id: number;
+  username: string | null;
+  avatarUrl: string | null;
+}
+
+export interface PublicPostViewDto extends PostViewDto {
+  author: PostAuthorViewDto;
+}
+
 export abstract class PostsRepository {
   abstract create(post: PostEntity): Promise<PostViewDto>;
   abstract findById(id: number): Promise<PostEntity | null>;
@@ -26,4 +36,5 @@ export abstract class PostsRepository {
     cursor?: number;
     limit: number;
   }): Promise<PaginatedPostsResult>;
+  abstract findPublicLatest(limit: number): Promise<PublicPostViewDto[]>;
 }

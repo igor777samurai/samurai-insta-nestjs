@@ -111,3 +111,52 @@ export class PaginatedPostsResponseDto {
   @ApiProperty({ example: true })
   hasMore: boolean;
 }
+
+export class GetPublicPostsQueryDto {
+  @ApiPropertyOptional({
+    description: 'Number of latest public posts to return (default 4)',
+    default: 4,
+    minimum: 1,
+    maximum: 20,
+    example: 4,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  limit?: number;
+}
+
+export class PostAuthorResponseDto {
+  @ApiProperty({ example: 3 })
+  id: number;
+
+  @ApiProperty({ example: 'client1', nullable: true })
+  username: string | null;
+
+  @ApiProperty({
+    example: 'https://example.com/avatar.jpg',
+    nullable: true,
+  })
+  avatarUrl: string | null;
+}
+
+export class PublicPostResponseDto extends PostResponseDto {
+  @ApiProperty({ type: PostAuthorResponseDto })
+  author: PostAuthorResponseDto;
+}
+
+export class PublicMainPageResponseDto {
+  @ApiProperty({
+    example: 125,
+    description: 'Total count of registered (email-verified) users',
+  })
+  totalUsers: number;
+
+  @ApiProperty({
+    type: [PublicPostResponseDto],
+    description: 'Latest public posts',
+  })
+  items: PublicPostResponseDto[];
+}
