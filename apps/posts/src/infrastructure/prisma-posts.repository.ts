@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   PaginatedPostsResult,
   PostsRepository,
-  PostViewDto,
+  PostViewDto, PublicPostViewDto,
 } from '../application/ports/posts.repository';
 import { PostEntity } from '../domain/entity/post.entity';
 import { PrismaService } from '../../../../core/prisma.service';
@@ -123,6 +123,32 @@ export class PrismaPostsRepository extends PostsRepository {
     };
   }
 
+  async findPublicLatest(limit: number): Promise<PublicPostViewDto[]> {
+    const rows = await this.prisma.post.findMany({
+      include: {
+        images: { orderBy: { order: 'asc' } },
+        author: {
+          select: {
+            id: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],// не знаю с одной стороны есть сортировка по индесу createdAt, а если в одну мс создадут то что ? по id ставить
+      take: limit,
+    });
+
+    return rows.map((row) => ({
+      ...this.toViewDto(row),
+      author: {
+        id: row.author.id,
+        username: row.author.username,
+        avatarUrl: row.author.avatarUrl,
+      },
+    }));
+  }
+
   private toViewDto(row: {
     id: number;
     caption: string | null;
@@ -143,5 +169,30 @@ export class PrismaPostsRepository extends PostsRepository {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
+  }
+
+  // Это для чистки базы
+  async deleteAllByAuthorId(
+      authorId: number,
+  ): Promise<{ deletedCount: number; fileKeys: string[] }> {
+    return this.prisma.$transaction(async (tx) => {
+      const images = await tx.postImage.findMany({
+        where: {
+          post: { authorId },
+        },
+        select: {
+          fileKey: true,
+        },
+      });
+
+      const result = await tx.post.deleteMany({
+        where: { authorId },
+      });
+
+      return {
+        deletedCount: result.count,
+        fileKeys: images.map((img) => img.fileKey),
+      };
+    });
   }
 }
