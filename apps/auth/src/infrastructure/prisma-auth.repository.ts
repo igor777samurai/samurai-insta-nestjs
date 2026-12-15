@@ -158,20 +158,13 @@ export class PrismaAuthRepository {
     });
   }
 
-  async resetDatabase(): Promise<void> {
-    await this.prisma.$executeRaw`
-    TRUNCATE TABLE
-      "posts",
-      "refresh_tokens",
-      "password_reset_tokens",
-      "email_verification_tokens",
-      "oauth_accounts",
-      "devices",
-      "users"
-    RESTART IDENTITY CASCADE;
-  `;
-  }
+  async deleteUserById(userId: number): Promise<boolean> {
+    const result = await this.prisma.user.deleteMany({
+      where: { id: userId },
+    });
 
+    return result.count > 0;
+  }
 
   async createPasswordResetToken(data: CreatePasswordResetTokenData) {
     return this.prisma.passwordResetToken.create({

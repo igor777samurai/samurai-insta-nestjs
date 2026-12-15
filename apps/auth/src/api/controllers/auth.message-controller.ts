@@ -19,7 +19,6 @@ import { GetUserDevicesQuery } from '../../application/queries/get-user-devices.
 import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device-session.command';
 import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device-sessions.command';
 import { OAuthLoginCommand } from '../../application/commands/oauth-login.command';
-import {GetUsersCountQuery} from "../../application/queries/get-users-count.query";
 
 
 @Controller()
@@ -197,11 +196,6 @@ export class AuthMessageController {
         ipAddress: data.ipAddress ?? 'Unknown',
       }),
     );
-  }
-
-  @MessagePattern({ cmd: 'auth.get-users-count' })
-  async getUsersCount() {
-    return this.queryBus.execute(new GetUsersCountQuery());
   }
 
 }
