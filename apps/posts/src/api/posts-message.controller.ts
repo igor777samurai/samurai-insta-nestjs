@@ -7,7 +7,6 @@ import { UpdatePostCommand } from '../application/commands/update-post.command';
 import { DeletePostCommand } from '../application/commands/delete-post.command';
 import { GetUserPostsQuery } from '../application/queries/get-user-posts.query';
 import { GetPostByIdQuery } from '../application/queries/get-post-by-id.query';
-import {GetPublicPostsQuery} from "../application/queries/get-public-posts.query";
 
 @Controller()
 @UseFilters(DomainToRpcExceptionFilter)
@@ -81,10 +80,5 @@ export class PostsMessageController {
   @MessagePattern({ cmd: 'posts.get-by-id' })
   getPostById(@Payload() payload: { postId: number }) {
     return this.queryBus.execute(new GetPostByIdQuery(payload.postId));
-  }
-
-  @MessagePattern({ cmd: 'posts.get-public-posts' })
-  getPublicPosts(@Payload() payload: { limit?: number }) {
-    return this.queryBus.execute(new GetPublicPostsQuery(payload?.limit ?? 4));
   }
 }

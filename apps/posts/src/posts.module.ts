@@ -10,7 +10,6 @@ import { UpdatePostHandler } from './application/commands/update-post.handler';
 import { DeletePostHandler } from './application/commands/delete-post.handler';
 import { GetUserPostsHandler } from './application/queries/get-user-posts.handler';
 import { GetPostByIdHandler } from './application/queries/get-post-by-id.handler';
-import {GetPublicPostsHandler} from "./application/queries/get-public-posts.handler";
 
 const CommandHandlers = [
   CreatePostHandler,
@@ -18,11 +17,7 @@ const CommandHandlers = [
   DeletePostHandler,
 ];
 
-const QueryHandlers = [
-    GetUserPostsHandler,
-    GetPostByIdHandler,
-    GetPublicPostsHandler,
-];
+const QueryHandlers = [GetUserPostsHandler, GetPostByIdHandler];
 
 @Module({
   imports: [
