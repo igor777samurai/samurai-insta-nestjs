@@ -39,10 +39,10 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import {
-  CreatePostDto,
+  CreatePostDto, GetPublicPostsQueryDto,
   GetUserPostsQueryDto,
   PaginatedPostsResponseDto,
-  PostResponseDto,
+  PostResponseDto, PublicMainPageResponseDto, PublicPostResponseDto,
   UpdatePostDto,
 } from '../dto/posts.dto';
 import {
@@ -65,6 +65,8 @@ export class PostsController {
     private readonly postsClient: ClientProxy,
     @Inject('FILE_SERVICE')
     private readonly fileClient: ClientProxy,
+    @Inject('AUTH_SERVICE')
+    private readonly authClient: ClientProxy,
   ) {}
 
   @Get('ping')
@@ -72,6 +74,45 @@ export class PostsController {
   @ApiOkResponse({ description: 'Posts microservice is alive' })
   async ping() {
     return firstValueFrom(this.postsClient.send({ cmd: 'posts.ping' }, {}));
+  }
+  // Держать паскуду выше @Get(':postId') чтобы строка "public" не попала в ParseIntPipe
+  @Get('public')
+  @ApiOperation({
+    summary: 'Get public main page data',
+    description:
+        'Public endpoint for main page SSG/ISR. Returns registered users count and 4 latest posts.',
+  })
+  @ApiOkResponse({
+    description: 'Registered users count and latest public posts',
+    type: PublicMainPageResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Invalid query parameters' })
+  async getPublicMainPage(@Query() query: GetPublicPostsQueryDto) {
+    try {
+      const limit = query.limit ? Number(query.limit) : 4;
+
+      const [usersResult, items] = await Promise.all([
+        firstValueFrom(
+            this.authClient.send<{ totalUsers: number }>(
+                { cmd: 'auth.get-users-count' },
+                {},
+            ),
+        ),
+        firstValueFrom(
+            this.postsClient.send<PublicPostResponseDto[]>(
+                { cmd: 'posts.get-public-posts' },
+                { limit },
+            ),
+        ),
+      ]);
+
+      return {
+        totalUsers: usersResult.totalUsers,
+        items,
+      };
+    } catch (error) {
+      this.rethrowRpcError(error);
+    }
   }
 
   // UC-4: Просмотр постов пользователя (доступно всем без авторизации, курсорная пагинация по 8 шт)

@@ -1,3 +1,11 @@
+# DEPLOY
+
+run build production api-backend
+run build production auth
+run build production files
+run build production posts
+
+
 - Добавляем модель EmailVerificationToken
   model EmailVerificationToken {
   id        Int      @id @default(autoincrement())
@@ -95,8 +103,3 @@ document.head.appendChild(script);
 
 
 
-# DEPLOY
-
-run build production api-backend
-run build production auth
-run build production files

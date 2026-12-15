@@ -15,6 +15,7 @@ import { GetMeHandler } from './application/queries/get-me.handler';
 import { EmailVerificationService } from './infrastructure/security/email-verification.service';
 import { VerifyEmailHandler } from './application/commands/verify-email.handler';
 import { NodemailerService } from './infrastructure/email/nodemailer.service';
+import { ResetDatabaseHandler } from './application/commands/reset-database.handler';
 import { ForgotPasswordHandler } from './application/commands/forgot-password.handler';
 import { PasswordResetService } from './infrastructure/security/password-reset.service';
 import { PasswordHashService } from './infrastructure/security/password-hash.service';
@@ -25,8 +26,6 @@ import { RevokeDeviceSessionHandler } from './application/commands/revoke-device
 import { RevokeOtherDeviceSessionsHandler } from './application/commands/revoke-other-device-sessions.handler';
 import { OAuthLoginHandler } from './application/commands/oauth-login.handler';
 import { ResetPasswordHandler } from './application/commands/reset-password.handler';
-import {GetUserIdByEmailHandler} from "./application/queries/get-user-id-by-email.handler";
-import {DeleteAccountHandler} from "./application/commands/delete-account.handler";
 
 @Module({
   imports: [
@@ -69,8 +68,7 @@ import {DeleteAccountHandler} from "./application/commands/delete-account.handle
     OAuthLoginHandler,
     ResetPasswordHandler,
 
-    GetUserIdByEmailHandler,
-    DeleteAccountHandler,
+    ResetDatabaseHandler,
 
     GetMeHandler,
 

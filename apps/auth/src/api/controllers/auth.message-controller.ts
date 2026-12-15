@@ -11,6 +11,7 @@ import { LogoutCommand } from '../../application/commands/logout.command';
 import { GetMeQuery } from '../../application/queries/get-me.query';
 import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
 import { VerifyEmailCommand } from '../../application/commands/verify-email.command';
+import { ResetDatabaseCommand } from '../../application/commands/reset-database.command';
 import { ForgotPasswordCommand } from '../../application/commands/forgot-password.command';
 import { ResetPasswordCommand } from '../../application/commands/reset-password.command';
 import { VerifyActiveSessionQuery } from '../../application/queries/verify-active-session.query';
@@ -18,8 +19,6 @@ import { GetUserDevicesQuery } from '../../application/queries/get-user-devices.
 import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device-session.command';
 import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device-sessions.command';
 import { OAuthLoginCommand } from '../../application/commands/oauth-login.command';
-import {GetUserIdByEmailQuery} from "../../application/queries/get-user-id-by-email.query";
-import {DeleteAccountCommand} from "../../application/commands/delete-account.command";
 
 
 @Controller()
@@ -141,6 +140,10 @@ export class AuthMessageController {
     );
   }
 
+  @MessagePattern({ cmd: 'database.reset' })
+  async resetDatabase() {
+    return this.commandBus.execute(new ResetDatabaseCommand());
+  }
 
   @MessagePattern({ cmd: 'auth.forgot-password' })
   async forgotPassword(
@@ -193,17 +196,6 @@ export class AuthMessageController {
         ipAddress: data.ipAddress ?? 'Unknown',
       }),
     );
-  }
-
-  //две ручки для удаления
-  @MessagePattern({ cmd: 'auth.get-user-id-by-email' })
-  async getUserIdByEmail(@Payload() data: { email: string }) {
-    return this.queryBus.execute(new GetUserIdByEmailQuery(data.email));
-  }
-
-  @MessagePattern({ cmd: 'auth.delete-account' })
-  async deleteAccount(@Payload() data: { userId: number }) {
-    return this.commandBus.execute(new DeleteAccountCommand(data.userId));
   }
 
 }
