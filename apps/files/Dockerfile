@@ -19,8 +19,10 @@ RUN npm ci
 
 COPY --chown=node:node . .
 
+# Сборка Auth
 RUN npm run build:${SERVICE}
 
 EXPOSE ${PORT}
 
-CMD npm run start:files
+#CMD npm run 'start:api-backend'
+CMD ["sh", "-c", "npm run start:${SERVICE}:prod"]

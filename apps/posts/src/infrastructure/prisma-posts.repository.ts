@@ -1,0 +1,147 @@
+import { Injectable } from '@nestjs/common';
+import {
+  PaginatedPostsResult,
+  PostsRepository,
+  PostViewDto,
+} from '../application/ports/posts.repository';
+import { PostEntity } from '../domain/entity/post.entity';
+import { PrismaService } from '../../../../core/prisma.service';
+
+@Injectable()
+export class PrismaPostsRepository extends PostsRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async create(post: PostEntity): Promise<PostViewDto> {
+    const created = await this.prisma.post.create({
+      data: {
+        caption: post.description, // Маппим в description -> caption в БД почему так ?
+        authorId: post.authorId,
+        images: {
+          create: post.images.map((img) => ({
+            url: img.url,
+            fileKey: img.fileKey,
+            order: img.order,
+          })),
+        },
+      },
+      include: {
+        images: { orderBy: { order: 'asc' } },
+      },
+    });
+
+    return this.toViewDto(created);
+  }
+
+  async findById(id: number): Promise<PostEntity | null> {
+    const row = await this.prisma.post.findUnique({
+      where: { id },
+      include: {
+        images: { orderBy: { order: 'asc' } },
+      },
+    });
+
+    if (!row) return null;
+
+    return PostEntity.reconstitute({
+      id: row.id,
+      description: row.caption,
+      authorId: row.authorId,
+      images: row.images.map((img) => ({
+        id: img.id,
+        url: img.url,
+        fileKey: img.fileKey,
+        order: img.order,
+      })),
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
+
+  async findViewById(id: number): Promise<PostViewDto | null> {
+    const row = await this.prisma.post.findUnique({
+      where: { id },
+      include: {
+        images: { orderBy: { order: 'asc' } },
+      },
+    });
+
+    return row ? this.toViewDto(row) : null;
+  }
+
+  async update(post: PostEntity): Promise<PostViewDto> {
+    const updated = await this.prisma.post.update({
+      where: { id: post.id },
+      data: {
+        caption: post.description,
+        updatedAt: post.updatedAt,
+      },
+      include: {
+        images: { orderBy: { order: 'asc' } },
+      },
+    });
+
+    return this.toViewDto(updated);
+  }
+
+  async deleteById(id: number): Promise<void> {
+    await this.prisma.post.delete({
+      where: { id },
+    });
+  }
+
+  async findUserPostsCursor(params: {
+    userId: number;
+    cursor?: number;
+    limit: number;
+  }): Promise<PaginatedPostsResult> {
+    const { userId, cursor, limit } = params;
+
+    // Берём limit + 1, чтобы точно знать, есть ли ещё посты
+    const rows = await this.prisma.post.findMany({
+      where: {
+        authorId: userId,
+        ...(cursor ? { id: { lt: cursor } } : {}),
+      },
+      include: {
+        images: { orderBy: { order: 'asc' } },
+      },
+      orderBy: { id: 'desc' },
+      take: limit + 1,
+    });
+
+    const hasMore = rows.length > limit;
+    const items = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor =
+      hasMore && items.length > 0 ? items[items.length - 1].id : null;
+
+    return {
+      items: items.map((row) => this.toViewDto(row)),
+      nextCursor,
+      hasMore,
+    };
+  }
+
+  private toViewDto(row: {
+    id: number;
+    caption: string | null;
+    authorId: number;
+    createdAt: Date;
+    updatedAt: Date;
+    images: { id: number; url: string; order: number }[];
+  }): PostViewDto {
+    return {
+      id: row.id,
+      description: row.caption,
+      authorId: row.authorId,
+      images: row.images.map((img) => ({
+        id: img.id,
+        url: img.url,
+        order: img.order,
+      })),
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+}
