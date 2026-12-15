@@ -43,7 +43,6 @@
   } from 'express';
 
   import { RegisterDto } from '../dto/register.dto';
-  import { RegisterResponseDto } from '../dto/register-response.dto';
   import { LoginResponseDto } from '../dto/login-response.dto';
   import { LoginDto } from '../dto/login.dto';
   import { ForgotPasswordDto } from '../dto/forgot-password.dto';
