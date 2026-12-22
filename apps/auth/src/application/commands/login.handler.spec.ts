@@ -35,10 +35,13 @@ describe('LoginHandler', () => {
 
   const user = {
     id: 1,
+    username: 'testuser',
     name: 'testuser',
     email: 'test@example.com',
+    avatarUrl: null,
     passwordHash: 'stored-password-hash',
     isEmailVerified: true,
+    createdAt: new Date('2026-01-01T10:00:00.000Z'),
   };
 
   const device = { id: 10 };
@@ -95,8 +98,12 @@ describe('LoginHandler', () => {
     ).resolves.toEqual({
       user: {
         id: user.id,
+        username: user.username,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl,
+        isEmailVerified: user.isEmailVerified,
+        createdAt: user.createdAt,
       },
       accessToken,
       refreshToken,

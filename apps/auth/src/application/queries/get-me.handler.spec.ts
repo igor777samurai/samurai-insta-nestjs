@@ -17,8 +17,10 @@ describe('GetMeHandler', () => {
 
   const user = {
     id: 1,
+    username: 'testuser',
     name: 'Test User',
     email: 'test@example.com',
+    avatarUrl: null,
     createdAt: new Date('2026-01-01T10:00:00.000Z'),
     passwordHash: 'secret-hash',
     isEmailVerified: true,
@@ -43,8 +45,11 @@ describe('GetMeHandler', () => {
 
     expect(result).toEqual({
       id: user.id,
+      username: user.username,
       name: user.name,
       email: user.email,
+      avatarUrl: user.avatarUrl,
+      isEmailVerified: user.isEmailVerified,
       createdAt: user.createdAt,
     });
   });
@@ -67,7 +72,7 @@ describe('GetMeHandler', () => {
     const result = await handler.execute(new GetMeQuery(user.id));
 
     expect(result).not.toHaveProperty('passwordHash');
-    expect(result).not.toHaveProperty('isEmailVerified');
+    expect(result).not.toHaveProperty('password');
   });
 
   it('should propagate repository errors', async () => {
