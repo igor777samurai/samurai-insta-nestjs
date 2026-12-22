@@ -19,11 +19,13 @@ export class GetMeHandler implements IQueryHandler<GetMeQuery> {
       });
     }
 
-    // Не возвращаем passwordHash и другие внутренние поля
     return {
       id: user.id,
+      username: user.username,
       name: user.name,
       email: user.email,
+      avatarUrl: user.avatarUrl,
+      isEmailVerified: user.isEmailVerified,
       createdAt: user.createdAt,
     };
   }

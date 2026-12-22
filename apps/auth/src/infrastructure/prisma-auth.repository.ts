@@ -48,6 +48,15 @@ export class PrismaAuthRepository {
   async findById(id: number) {
     return this.prisma.user.findUnique({
       where: { id },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        email: true,
+        avatarUrl: true,
+        isEmailVerified: true,
+        createdAt: true,
+      },
     });
   }
 
