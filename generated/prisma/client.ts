@@ -79,3 +79,13 @@ export type OAuthAccount = Prisma.OAuthAccountModel
  * 
  */
 export type Device = Prisma.DeviceModel
+/**
+ * Model Country
+ * 
+ */
+export type Country = Prisma.CountryModel
+/**
+ * Model City
+ * 
+ */
+export type City = Prisma.CityModel

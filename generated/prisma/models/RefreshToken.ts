@@ -458,18 +458,6 @@ export type RefreshTokenUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.RefreshTokenScalarWhereInput | Prisma.RefreshTokenScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type RefreshTokenCreateNestedManyWithoutDeviceInput = {
   create?: Prisma.XOR<Prisma.RefreshTokenCreateWithoutDeviceInput, Prisma.RefreshTokenUncheckedCreateWithoutDeviceInput> | Prisma.RefreshTokenCreateWithoutDeviceInput[] | Prisma.RefreshTokenUncheckedCreateWithoutDeviceInput[]
   connectOrCreate?: Prisma.RefreshTokenCreateOrConnectWithoutDeviceInput | Prisma.RefreshTokenCreateOrConnectWithoutDeviceInput[]

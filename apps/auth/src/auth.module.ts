@@ -28,6 +28,13 @@ import { ResetPasswordHandler } from './application/commands/reset-password.hand
 import {GetUserIdByEmailHandler} from "./application/queries/get-user-id-by-email.handler";
 import {DeleteAccountHandler} from "./application/commands/delete-account.handler";
 import {GetUsersCountHandler} from "./application/queries/get-users-count.handler";
+import {GetCountriesHandler} from "./application/queries/get-countries.handler";
+import {GetCitiesByCountryHandler} from "./application/queries/get-cities-by-country.handler";
+import {GetPublicProfileHandler} from "./application/queries/get-public-profile.handler";
+import {GetMyProfileHandler} from "./application/queries/get-my-profile.handler";
+import {UpdateProfileHandler} from "./application/commands/update-profile.handler";
+import {UpdateAvatarHandler} from "./application/commands/update-avatar.handler";
+import {DeleteAvatarHandler} from "./application/commands/delete-avatar.handler";
 
 @Module({
   imports: [
@@ -74,6 +81,14 @@ import {GetUsersCountHandler} from "./application/queries/get-users-count.handle
     GetUsersCountHandler,
     GetUserIdByEmailHandler,
     DeleteAccountHandler,
+
+    GetCountriesHandler,
+    GetCitiesByCountryHandler,
+    GetPublicProfileHandler,
+    GetMyProfileHandler,
+    UpdateProfileHandler,
+    UpdateAvatarHandler,
+    DeleteAvatarHandler,
   ],
 })
 export class AuthModule {}

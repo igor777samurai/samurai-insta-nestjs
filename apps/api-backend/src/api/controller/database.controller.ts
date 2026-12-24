@@ -146,6 +146,39 @@ export class DatabaseController {
             err,
         );
       });
+
+      const authResult = await firstValueFrom(
+          this.authClient
+              .send<{ deleted: boolean; avatarFileKey?: string | null }>(
+                  { cmd: 'auth.delete-account' },
+                  { userId },
+              )
+              .pipe(
+                  catchError((error) => {
+                    if (error?.statusCode === 404) {
+                      return throwError(
+                          () => new NotFoundException(error.message || 'User not found'),
+                      );
+                    }
+
+                    return throwError(() => new InternalServerErrorException());
+                  }),
+              ),
+      );
+
+      if (authResult.avatarFileKey) {
+        await firstValueFrom(
+            this.fileClient.send(
+                { cmd: 'files.delete' },
+                { fileKeys: [authResult.avatarFileKey] },
+            ),
+        ).catch((err) => {
+          console.error(
+              'Failed to cleanup avatar while deleting account:',
+              err,
+          );
+        });
+      }
     }
 
     // 3. Удаляем самого пользователя (девайсы, токены и OAuth удалятся каскадом)

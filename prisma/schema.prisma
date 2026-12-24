@@ -8,14 +8,24 @@
   }
 
   model User {
-    id              Int     @id @default(autoincrement())
-    username        String? @unique
+    id              Int       @id @default(autoincrement())
+    username        String?   @unique
     name            String
-    email           String  @unique
+    firstName       String?   @db.VarChar(50)
+    lastName        String?   @db.VarChar(50)
+    dateOfBirth     DateTime? @db.Date
+    email           String    @unique
     passwordHash    String?
     avatarUrl       String?
+    avatarFileKey   String?
     bio             String?
-    isEmailVerified Boolean @default(false)
+    isEmailVerified Boolean   @default(false)
+
+    countryId Int?
+    country   Country? @relation(fields: [countryId], references: [id], onDelete: SetNull)
+
+    cityId Int?
+    city   City? @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -27,6 +37,8 @@
     devices                 Device[]
     emailVerificationTokens EmailVerificationToken[]
 
+    @@index([countryId])
+    @@index([cityId])
     @@map("users")
   }
 
@@ -144,4 +156,26 @@
 
     @@index([userId])
     @@map("devices")
+  }
+
+  model Country {
+    id     Int    @id @default(autoincrement())
+    name   String @unique
+    code   String @unique @db.VarChar(2)
+    cities City[]
+    users  User[]
+
+    @@map("countries")
+  }
+
+  model City {
+    id        Int     @id @default(autoincrement())
+    name      String
+    countryId Int
+    country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+    users     User[]
+
+    @@unique([countryId, name])
+    @@index([countryId])
+    @@map("cities")
   }

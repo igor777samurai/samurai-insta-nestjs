@@ -7,6 +7,8 @@ import { DatabaseController } from './api/controller/database.controller';
 import { OAuthModule } from './oauth/oauth.module';
 import { PostsController } from './api/controller/posts.controller';
 import { JwtAuthGuard } from './api/guards/jwt-auth.guard';
+import {UsersController} from "./api/controller/users.controller";
+import {LocationsController} from "./api/controller/locations.controller";
 
 @Module({
   imports: [
@@ -46,6 +48,8 @@ import { JwtAuthGuard } from './api/guards/jwt-auth.guard';
     PostsController,
     DatabaseController,
     TestController,
+    UsersController,
+    LocationsController,
   ],
   providers: [JwtAuthGuard],
 })
