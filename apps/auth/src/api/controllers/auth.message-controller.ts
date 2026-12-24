@@ -21,6 +21,13 @@ import { OAuthLoginCommand } from '../../application/commands/oauth-login.comman
 import {GetUsersCountQuery} from "../../application/queries/get-users-count.query";
 import {GetUserIdByEmailQuery} from "../../application/queries/get-user-id-by-email.query";
 import {DeleteAccountCommand} from "../../application/commands/delete-account.command";
+import {GetCountriesQuery} from "../../application/queries/get-countries.handler";
+import {GetCitiesByCountryQuery} from "../../application/queries/get-cities-by-country.handler";
+import {GetPublicProfileQuery} from "../../application/queries/get-public-profile.handler";
+import {GetMyProfileQuery} from "../../application/queries/get-my-profile.handler";
+import {UpdateProfileCommand, type UpdateProfilePayload} from "../../application/commands/update-profile.handler";
+import {UpdateAvatarCommand} from "../../application/commands/update-avatar.handler";
+import {DeleteAvatarCommand} from "../../application/commands/delete-avatar.handler";
 
 
 @Controller()
@@ -208,6 +215,48 @@ export class AuthMessageController {
   @MessagePattern({ cmd: 'auth.delete-account' })
   async deleteAccount(@Payload() data: { userId: number }) {
     return this.commandBus.execute(new DeleteAccountCommand(data.userId));
+  }
+
+  @MessagePattern({ cmd: 'auth.get-countries' })
+  getCountries(@Payload() data: { search?: string }) {
+    return this.queryBus.execute(new GetCountriesQuery(data?.search));
+  }
+
+  @MessagePattern({ cmd: 'auth.get-cities-by-country' })
+  getCitiesByCountry(@Payload() data: { countryId: number; search?: string }) {
+    return this.queryBus.execute(
+        new GetCitiesByCountryQuery(data.countryId, data.search),
+    );
+  }
+
+  @MessagePattern({ cmd: 'auth.get-public-profile' })
+  getPublicProfile(@Payload() data: { userId: number }) {
+    return this.queryBus.execute(new GetPublicProfileQuery(data.userId));
+  }
+
+  @MessagePattern({ cmd: 'auth.get-my-profile' })
+  getMyProfile(@Payload() data: { userId: number }) {
+    return this.queryBus.execute(new GetMyProfileQuery(data.userId));
+  }
+
+  @MessagePattern({ cmd: 'auth.update-profile' })
+  updateProfile(@Payload() data: UpdateProfilePayload) {
+    return this.commandBus.execute(new UpdateProfileCommand(data));
+  }
+
+  @MessagePattern({ cmd: 'auth.update-avatar' })
+  updateAvatar(
+      @Payload()
+      data: { userId: number; avatarUrl: string; avatarFileKey: string },
+  ) {
+    return this.commandBus.execute(
+        new UpdateAvatarCommand(data.userId, data.avatarUrl, data.avatarFileKey),
+    );
+  }
+
+  @MessagePattern({ cmd: 'auth.delete-avatar' })
+  deleteAvatar(@Payload() data: { userId: number }) {
+    return this.commandBus.execute(new DeleteAvatarCommand(data.userId));
   }
 
 }

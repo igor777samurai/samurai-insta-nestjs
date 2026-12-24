@@ -59,15 +59,31 @@ export class PrismaPostsRepository extends PostsRepository {
     });
   }
 
-  async findViewById(id: number): Promise<PostViewDto | null> {
+  async findViewById(id: number): Promise<PublicPostViewDto | null> {
     const row = await this.prisma.post.findUnique({
       where: { id },
       include: {
         images: { orderBy: { order: 'asc' } },
+        author: {
+          select: {
+            id: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
       },
     });
 
-    return row ? this.toViewDto(row) : null;
+    if (!row) return null;
+
+    return {
+      ...this.toViewDto(row),
+      author: {
+        id: row.author.id,
+        username: row.author.username,
+        avatarUrl: row.author.avatarUrl,
+      },
+    };
   }
 
   async update(post: PostEntity): Promise<PostViewDto> {
@@ -169,6 +185,12 @@ export class PrismaPostsRepository extends PostsRepository {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
+  }
+
+  async countByAuthorId(authorId: number): Promise<number> {
+    return this.prisma.post.count({
+      where: { authorId },
+    });
   }
 
   // Это для чистки базы

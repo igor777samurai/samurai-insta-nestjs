@@ -158,12 +158,27 @@ export class PrismaAuthRepository {
     });
   }
 
-  async deleteUserById(userId: number): Promise<boolean> {
+
+  async deleteUserById(
+      userId: number,
+  ): Promise<{ deleted: boolean; avatarFileKey: string | null }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { avatarFileKey: true },
+    });
+
+    if (!user) {
+      return { deleted: false, avatarFileKey: null };
+    }
+
     const result = await this.prisma.user.deleteMany({
       where: { id: userId },
     });
 
-    return result.count > 0;
+    return {
+      deleted: result.count > 0,
+      avatarFileKey: user.avatarFileKey,
+    };
   }
 
   async createPasswordResetToken(data: CreatePasswordResetTokenData) {
@@ -408,6 +423,139 @@ export class PrismaAuthRepository {
     return this.prisma.user.count({
       where: {
         isEmailVerified: true,
+      },
+    });
+  }
+
+  async findByUsername(username: string) {
+    return this.prisma.user.findUnique({
+      where: { username },
+    });
+  }
+
+  async findCountries(search?: string) {
+    const trimmed = search?.trim();
+    return this.prisma.country.findMany({
+      where: trimmed
+          ? {
+            name: {
+              contains: trimmed,
+              mode: 'insensitive',
+            },
+          }
+          : undefined,
+      select: {
+        id: true,
+        name: true,
+        code: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async findCountryById(id: number) {
+    return this.prisma.country.findUnique({
+      where: { id },
+      select: { id: true, name: true, code: true },
+    });
+  }
+
+  async findCitiesByCountryId(countryId: number, search?: string) {
+    const trimmed = search?.trim();
+    return this.prisma.city.findMany({
+      where: {
+        countryId,
+        ...(trimmed
+            ? {
+              name: {
+                contains: trimmed,
+                mode: 'insensitive',
+              },
+            }
+            : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async findCityById(id: number) {
+    return this.prisma.city.findUnique({
+      where: { id },
+      select: { id: true, name: true, countryId: true },
+    });
+  }
+
+  async findProfileById(userId: number) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        username: true,
+        firstName: true,
+        lastName: true,
+        dateOfBirth: true,
+        bio: true,
+        avatarUrl: true,
+        avatarFileKey: true,
+        country: {
+          select: { id: true, name: true },
+        },
+        city: {
+          select: { id: true, name: true },
+        },
+      },
+    });
+  }
+
+  async updateProfile(
+      userId: number,
+      data: {
+        username: string;
+        firstName: string;
+        lastName: string;
+        name: string;
+        dateOfBirth: Date | null;
+        countryId: number | null;
+        cityId: number | null;
+        bio: string | null;
+      },
+  ) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        username: true,
+        firstName: true,
+        lastName: true,
+        dateOfBirth: true,
+        bio: true,
+        avatarUrl: true,
+        country: {
+          select: { id: true, name: true },
+        },
+        city: {
+          select: { id: true, name: true },
+        },
+      },
+    });
+  }
+
+  async updateAvatar(
+      userId: number,
+      data: { avatarUrl: string | null; avatarFileKey: string | null },
+  ) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        avatarUrl: true,
+        avatarFileKey: true,
       },
     });
   }

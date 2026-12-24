@@ -9,6 +9,7 @@ import { GetUserPostsQuery } from '../application/queries/get-user-posts.query';
 import { GetPostByIdQuery } from '../application/queries/get-post-by-id.query';
 import {DeleteUserPostsCommand} from "../application/commands/delete-user-posts.command";
 import {GetPublicPostsQuery} from "../application/queries/get-public-posts.query";
+import {GetUserPostsCountQuery} from "../application/queries/get-user-posts-count.handler";
 
 @Controller()
 @UseFilters(DomainToRpcExceptionFilter)
@@ -96,5 +97,10 @@ export class PostsMessageController {
     return this.queryBus.execute(
         new GetPublicPostsQuery(payload?.limit ?? 4),
     );
+  }
+
+  @MessagePattern({ cmd: 'posts.get-user-posts-count' })
+  getUserPostsCount(@Payload() payload: { authorId: number }) {
+    return this.queryBus.execute(new GetUserPostsCountQuery(payload.authorId));
   }
 }

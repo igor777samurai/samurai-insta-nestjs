@@ -29,9 +29,10 @@ export interface PublicPostViewDto extends PostViewDto {
 export abstract class PostsRepository {
   abstract create(post: PostEntity): Promise<PostViewDto>;
   abstract findById(id: number): Promise<PostEntity | null>;
-  abstract findViewById(id: number): Promise<PostViewDto | null>;
+  abstract findViewById(id: number): Promise<PublicPostViewDto | null>;
   abstract update(post: PostEntity): Promise<PostViewDto>;
   abstract deleteById(id: number): Promise<void>;
+  abstract countByAuthorId(authorId: number): Promise<number>;
 
   abstract findUserPostsCursor(params: {
     userId: number;
