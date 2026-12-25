@@ -8,7 +8,7 @@ import { PrismaModule } from '../../../core/prisma.module';
 import { PrismaAuthRepository } from './infrastructure/prisma-auth.repository';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import { RegisterUserHandler } from './application/commands/register-user.handler';
-import { LoginHandler } from './application/commands/login.handler';
+import { LoginHandler } from './application/commands/login/login.handler';
 import { TokenHashService } from './infrastructure/security/token-hash.service';
 import { LogoutHandler } from './application/commands/logout.handler';
 import { GetMeHandler } from './application/queries/get-me.handler';

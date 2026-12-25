@@ -6,7 +6,7 @@ import { RegisterDto } from '../dto/register.dto';
 import { LoginDto } from '../dto/login.dto';
 
 import {RegisterUserCommand} from "../../application/commands/register-user.command";
-import { LoginCommand } from '../../application/commands/login.command';
+import { LoginCommand } from '../../application/commands/login/login.command';
 import { LogoutCommand } from '../../application/commands/logout.command';
 import { GetMeQuery } from '../../application/queries/get-me.query';
 import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
