@@ -1,12 +1,12 @@
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
 import { VerifyEmailHandler } from './verify-email.handler';
 import { VerifyEmailCommand } from './verify-email.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 describe('VerifyEmailHandler', () => {
   let handler: VerifyEmailHandler;

@@ -4,9 +4,9 @@ import {
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
 import { ResetPasswordCommand } from './reset-password.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
-import { PasswordHashService } from '../../infrastructure/security/password-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
+import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
 
 @CommandHandler(ResetPasswordCommand)
 export class ResetPasswordHandler

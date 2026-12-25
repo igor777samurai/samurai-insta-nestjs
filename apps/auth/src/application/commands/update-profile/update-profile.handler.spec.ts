@@ -3,10 +3,10 @@ import {
     UpdateProfileCommand,
     UpdateProfileHandler,
 } from './update-profile.handler';
-import type { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import type { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
     PrismaAuthRepository: class {},
 }));
 

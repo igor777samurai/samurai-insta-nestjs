@@ -1,13 +1,13 @@
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { BadRequestException } from '@nestjs/common';
 import { ResetPasswordHandler } from './reset-password.handler';
 import { ResetPasswordCommand } from './reset-password.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
-import { PasswordHashService } from '../../infrastructure/security/password-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
+import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
 
 describe('ResetPasswordHandler', () => {
   let handler: ResetPasswordHandler;

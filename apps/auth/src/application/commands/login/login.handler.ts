@@ -1,11 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
 import { LoginCommand } from './login.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { RpcException } from '@nestjs/microservices';
-import { PasswordHashService } from '../../infrastructure/security/password-hash.service';
+import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
 
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {
