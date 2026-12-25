@@ -1,14 +1,14 @@
 
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
 import { OAuthLoginHandler } from './oauth-login.handler';
 import { OAuthLoginCommand } from './oauth-login.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 describe('OAuthLoginHandler', () => {
   let handler: OAuthLoginHandler;

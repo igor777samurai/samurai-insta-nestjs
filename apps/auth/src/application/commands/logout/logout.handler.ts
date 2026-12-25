@@ -2,8 +2,8 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { UnauthorizedException } from '@nestjs/common';
 
 import { LogoutCommand } from './logout.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 @CommandHandler(LogoutCommand)
 export class LogoutHandler implements ICommandHandler<LogoutCommand> {

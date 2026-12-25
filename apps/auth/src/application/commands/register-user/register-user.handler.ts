@@ -2,11 +2,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
 
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 import { RegisterUserCommand } from './register-user.command';
-import { EmailVerificationService } from '../../infrastructure/security/email-verification.service';
-import { NodemailerService } from '../../infrastructure/email/nodemailer.service';
-import { PasswordHashService } from '../../infrastructure/security/password-hash.service';
+import { EmailVerificationService } from '../../../infrastructure/security/email-verification.service';
+import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
+import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
 
 @CommandHandler(RegisterUserCommand)
 export class RegisterUserHandler

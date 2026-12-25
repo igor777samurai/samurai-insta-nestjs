@@ -1,11 +1,11 @@
 
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { RevokeDeviceSessionHandler } from './revoke-device-session.handler';
 import { RevokeDeviceSessionCommand } from './revoke-device-session.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 describe('RevokeDeviceSessionHandler', () => {
   let handler: RevokeDeviceSessionHandler;

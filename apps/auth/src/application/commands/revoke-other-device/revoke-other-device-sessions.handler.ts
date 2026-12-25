@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RevokeOtherDeviceSessionsCommand } from './revoke-other-device-sessions.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 @CommandHandler(RevokeOtherDeviceSessionsCommand)
 export class RevokeOtherDeviceSessionsHandler

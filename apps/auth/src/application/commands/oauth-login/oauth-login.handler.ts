@@ -2,9 +2,9 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
 
 import { OAuthLoginCommand } from './oauth-login.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 @CommandHandler(OAuthLoginCommand)
 export class OAuthLoginHandler

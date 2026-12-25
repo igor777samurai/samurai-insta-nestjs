@@ -2,8 +2,8 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
 
 import { VerifyEmailCommand } from './verify-email.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
-import { TokenHashService } from '../../infrastructure/security/token-hash.service';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 @CommandHandler(VerifyEmailCommand)
 export class VerifyEmailHandler

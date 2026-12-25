@@ -5,19 +5,19 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { RegisterDto } from '../dto/register.dto';
 import { LoginDto } from '../dto/login.dto';
 
-import {RegisterUserCommand} from "../../application/commands/register-user.command";
+import {RegisterUserCommand} from "../../application/commands/register-user/register-user.command";
 import { LoginCommand } from '../../application/commands/login/login.command';
-import { LogoutCommand } from '../../application/commands/logout.command';
+import { LogoutCommand } from '../../application/commands/logout/logout.command';
 import { GetMeQuery } from '../../application/queries/get-me.query';
 import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
-import { VerifyEmailCommand } from '../../application/commands/verify-email.command';
-import { ForgotPasswordCommand } from '../../application/commands/forgot-password.command';
-import { ResetPasswordCommand } from '../../application/commands/reset-password.command';
+import { VerifyEmailCommand } from '../../application/commands/verify-email/verify-email.command';
+import { ForgotPasswordCommand } from '../../application/commands/forgot-password/forgot-password.command';
+import { ResetPasswordCommand } from '../../application/commands/reset-password/reset-password.command';
 import { VerifyActiveSessionQuery } from '../../application/queries/verify-active-session.query';
 import { GetUserDevicesQuery } from '../../application/queries/get-user-devices.query';
-import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device-session.command';
-import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device-sessions.command';
-import { OAuthLoginCommand } from '../../application/commands/oauth-login.command';
+import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device/revoke-device-session.command';
+import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device/revoke-other-device-sessions.command';
+import { OAuthLoginCommand } from '../../application/commands/oauth-login/oauth-login.command';
 import {GetUsersCountQuery} from "../../application/queries/get-users-count.query";
 import {GetUserIdByEmailQuery} from "../../application/queries/get-user-id-by-email.query";
 import {DeleteAccountCommand} from "../../application/commands/delete-account/delete-account.command";
@@ -25,9 +25,9 @@ import {GetCountriesQuery} from "../../application/queries/get-countries.handler
 import {GetCitiesByCountryQuery} from "../../application/queries/get-cities-by-country.handler";
 import {GetPublicProfileQuery} from "../../application/queries/get-public-profile.handler";
 import {GetMyProfileQuery} from "../../application/queries/get-my-profile.handler";
-import {UpdateProfileCommand, type UpdateProfilePayload} from "../../application/commands/update-profile.handler";
-import {UpdateAvatarCommand} from "../../application/commands/update-avatar.handler";
-import {DeleteAvatarCommand} from "../../application/commands/delete-avatar.handler";
+import {UpdateProfileCommand, type UpdateProfilePayload} from "../../application/commands/update-profile/update-profile.handler";
+import {UpdateAvatarCommand} from "../../application/commands/update-avatar/update-avatar.handler";
+import {DeleteAvatarCommand} from "../../application/commands/delete-avatar/delete-avatar.handler";
 
 
 @Controller()
