@@ -102,6 +102,8 @@ export class OAuthLoginHandler
         name: user.name,
         email: user.email,
         avatarUrl: user.avatarUrl,
+        isEmailVerified: user.isEmailVerified,
+        createdAt: user.createdAt,
       },
       accessToken,
       refreshToken,

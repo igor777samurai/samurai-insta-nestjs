@@ -193,7 +193,7 @@
           ),
       );
 
-      const { accessToken, refreshToken } = result;
+      const { user, accessToken, refreshToken } = result;
 
       response.cookie('refreshToken', refreshToken, {
         httpOnly: true,
@@ -204,6 +204,7 @@
       });
 
       return {
+        user,
         accessToken,
       };
     }

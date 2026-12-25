@@ -9,16 +9,16 @@ export class DeleteAccountHandler
 {
     constructor(private readonly authRepository: PrismaAuthRepository) {}
 
-    async execute(command: DeleteAccountCommand): Promise<{ deleted: boolean }> {
-        const deleted = await this.authRepository.deleteUserById(command.userId);
+    async execute(command: DeleteAccountCommand): Promise<{ deleted: boolean; avatarFileKey: string | null }> {
+        const result = await this.authRepository.deleteUserById(command.userId);
 
-        if (!deleted) {
+        if (!result.deleted) {
             throw new RpcException({
                 statusCode: 404,
                 message: 'User not found',
             });
         }
 
-        return { deleted: true };
+        return result;
     }
 }

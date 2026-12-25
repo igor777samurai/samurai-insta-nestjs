@@ -85,8 +85,12 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
     return {
       user: {
         id: user.id,
+        username: user.username,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl,
+        isEmailVerified: user.isEmailVerified,
+        createdAt: user.createdAt,
       },
       accessToken,
       refreshToken,
