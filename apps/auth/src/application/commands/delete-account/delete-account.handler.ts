@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
 import { DeleteAccountCommand } from './delete-account.command';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 @CommandHandler(DeleteAccountCommand)
 export class DeleteAccountHandler

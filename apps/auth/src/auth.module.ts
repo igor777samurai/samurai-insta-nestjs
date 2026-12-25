@@ -26,7 +26,7 @@ import { RevokeOtherDeviceSessionsHandler } from './application/commands/revoke-
 import { OAuthLoginHandler } from './application/commands/oauth-login.handler';
 import { ResetPasswordHandler } from './application/commands/reset-password.handler';
 import {GetUserIdByEmailHandler} from "./application/queries/get-user-id-by-email.handler";
-import {DeleteAccountHandler} from "./application/commands/delete-account.handler";
+import {DeleteAccountHandler} from "./application/commands/delete-account/delete-account.handler";
 import {GetUsersCountHandler} from "./application/queries/get-users-count.handler";
 import {GetCountriesHandler} from "./application/queries/get-countries.handler";
 import {GetCitiesByCountryHandler} from "./application/queries/get-cities-by-country.handler";

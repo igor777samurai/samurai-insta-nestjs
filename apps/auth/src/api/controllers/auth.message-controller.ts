@@ -20,7 +20,7 @@ import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/rev
 import { OAuthLoginCommand } from '../../application/commands/oauth-login.command';
 import {GetUsersCountQuery} from "../../application/queries/get-users-count.query";
 import {GetUserIdByEmailQuery} from "../../application/queries/get-user-id-by-email.query";
-import {DeleteAccountCommand} from "../../application/commands/delete-account.command";
+import {DeleteAccountCommand} from "../../application/commands/delete-account/delete-account.command";
 import {GetCountriesQuery} from "../../application/queries/get-countries.handler";
 import {GetCitiesByCountryQuery} from "../../application/queries/get-cities-by-country.handler";
 import {GetPublicProfileQuery} from "../../application/queries/get-public-profile.handler";
