@@ -13,7 +13,7 @@ const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png']);
 const PHOTO_VALIDATION_ERROR =
   'The photo must be less than 20 Mb and have JPEG or PNG format';
 
-function hasValidImageMagicBytes(buffer: Buffer): boolean {
+export function hasValidImageMagicBytes(buffer: Buffer): boolean {
   if (!buffer || buffer.length < 4) return false;
 
 

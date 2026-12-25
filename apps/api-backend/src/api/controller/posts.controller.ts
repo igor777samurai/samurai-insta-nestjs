@@ -152,7 +152,7 @@ export class PostsController {
   @Get(':postId')
   @ApiOperation({ summary: 'Get single post by ID' })
   @ApiParam({ name: 'postId', type: Number, example: 1 })
-  @ApiOkResponse({ type: PostResponseDto })
+  @ApiOkResponse({ type: PublicPostResponseDto  })
   @ApiNotFoundResponse({ description: 'Post not found' })
   async getPostById(@Param('postId', ParseIntPipe) postId: number) {
     try {
@@ -170,7 +170,7 @@ export class PostsController {
   @ApiBearerAuth('bearer')
   @UseInterceptors(
     FilesInterceptor('files', 11, {
-      // Ставим чуть больше 20 МБ на уровне Multer, чтобы наш валидатор отдал точное сообщение из ТЗ
+      // Ставим чуть больше 20 МБ на уровне Multer, чтобы валидатор отдал точное сообщение из ТЗ
       limits: { fileSize: 25 * 1024 * 1024 },
     }),
   )

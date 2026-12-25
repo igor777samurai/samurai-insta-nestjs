@@ -12,6 +12,7 @@ import { GetUserPostsHandler } from './application/queries/get-user-posts.handle
 import { GetPostByIdHandler } from './application/queries/get-post-by-id.handler';
 import {DeleteUserPostsHandler} from "./application/commands/delete-user-posts.handler";
 import {GetPublicPostsHandler} from "./application/queries/get-public-posts.handler";
+import {GetUserPostsCountHandler} from "./application/queries/get-user-posts-count.handler";
 
 const CommandHandlers = [
   CreatePostHandler,
@@ -24,6 +25,7 @@ const QueryHandlers = [
   GetUserPostsHandler,
   GetPostByIdHandler,
   GetPublicPostsHandler,
+  GetUserPostsCountHandler,
 ];
 
 @Module({
