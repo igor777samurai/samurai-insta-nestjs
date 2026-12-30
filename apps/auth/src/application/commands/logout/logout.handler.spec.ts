@@ -1,20 +1,31 @@
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
-}));
+jest.mock(
+  '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository',
+  () => ({
+    PrismaSessionQueryRepository: class PrismaSessionQueryRepository {},
+  }),
+);
+
+jest.mock(
+  '../../../infrastructure/persistence/repositories/prisma-session.repository',
+  () => ({
+    PrismaSessionRepository: class PrismaSessionRepository {},
+  }),
+);
 
 import { UnauthorizedException } from '@nestjs/common';
-import { LogoutHandler } from './logout.handler';
-import { LogoutCommand } from './logout.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { LogoutCommand, LogoutHandler } from './logout.handler';
+import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 describe('LogoutHandler', () => {
-
-
   let handler: LogoutHandler;
 
-  let authRepository: {
+  let sessionQueryRepository: {
     findRefreshTokenByHash: jest.Mock;
+  };
+
+  let sessionRepository: {
     revokeRefreshTokenByHash: jest.Mock;
   };
 
@@ -26,8 +37,11 @@ describe('LogoutHandler', () => {
   const tokenHash = 'hashed-refresh-token';
 
   beforeEach(() => {
-    authRepository = {
+    sessionQueryRepository = {
       findRefreshTokenByHash: jest.fn(),
+    };
+
+    sessionRepository = {
       revokeRefreshTokenByHash: jest.fn(),
     };
 
@@ -36,7 +50,8 @@ describe('LogoutHandler', () => {
     };
 
     handler = new LogoutHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      sessionRepository as unknown as PrismaSessionRepository,
+      sessionQueryRepository as unknown as PrismaSessionQueryRepository,
       tokenHashService as unknown as TokenHashService,
     );
   });
@@ -46,13 +61,15 @@ describe('LogoutHandler', () => {
   });
 
   it('should revoke a valid refresh token', async () => {
-    authRepository.findRefreshTokenByHash.mockResolvedValue({
+    sessionQueryRepository.findRefreshTokenByHash.mockResolvedValue({
       tokenHash,
       revokedAt: null,
       expiresAt: new Date(Date.now() + 60_000),
     });
 
-    authRepository.revokeRefreshTokenByHash.mockResolvedValue({ count: 1 });
+    sessionRepository.revokeRefreshTokenByHash.mockResolvedValue({
+      count: 1,
+    });
 
     await expect(
       handler.execute(new LogoutCommand(refreshToken)),
@@ -61,8 +78,12 @@ describe('LogoutHandler', () => {
     });
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(refreshToken);
-    expect(authRepository.findRefreshTokenByHash).toHaveBeenCalledWith(tokenHash);
-    expect(authRepository.revokeRefreshTokenByHash).toHaveBeenCalledWith(tokenHash);
+    expect(
+      sessionQueryRepository.findRefreshTokenByHash,
+    ).toHaveBeenCalledWith(tokenHash);
+    expect(
+      sessionRepository.revokeRefreshTokenByHash,
+    ).toHaveBeenCalledWith(tokenHash);
   });
 
   it('should reject an empty refresh token', async () => {
@@ -70,21 +91,25 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand('')),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(authRepository.findRefreshTokenByHash).not.toHaveBeenCalled();
+    expect(
+      sessionQueryRepository.findRefreshTokenByHash,
+    ).not.toHaveBeenCalled();
   });
 
   it('should reject a token that does not exist', async () => {
-    authRepository.findRefreshTokenByHash.mockResolvedValue(null);
+    sessionQueryRepository.findRefreshTokenByHash.mockResolvedValue(null);
 
     await expect(
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(authRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
+    expect(
+      sessionRepository.revokeRefreshTokenByHash,
+    ).not.toHaveBeenCalled();
   });
 
   it('should reject an already revoked token', async () => {
-    authRepository.findRefreshTokenByHash.mockResolvedValue({
+    sessionQueryRepository.findRefreshTokenByHash.mockResolvedValue({
       tokenHash,
       revokedAt: new Date(),
       expiresAt: new Date(Date.now() + 60_000),
@@ -94,11 +119,13 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(authRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
+    expect(
+      sessionRepository.revokeRefreshTokenByHash,
+    ).not.toHaveBeenCalled();
   });
 
   it('should reject an expired token', async () => {
-    authRepository.findRefreshTokenByHash.mockResolvedValue({
+    sessionQueryRepository.findRefreshTokenByHash.mockResolvedValue({
       tokenHash,
       revokedAt: null,
       expiresAt: new Date(Date.now() - 60_000),
@@ -108,6 +135,8 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(authRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
+    expect(
+      sessionRepository.revokeRefreshTokenByHash,
+    ).not.toHaveBeenCalled();
   });
 });

@@ -1,12 +1,20 @@
+import {
+  PrismaUserQueryRepository,
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
+jest.mock('../../../infrastructure/persistence/query-repositories/prisma-user.query-repository', () => ({
+  PrismaUserQueryRepository: class PrismaUserQueryRepository {},
+}));
+
+jest.mock('../../../infrastructure/persistence/repositories/prisma-password-reset.repository', () => ({
+  PrismaPasswordResetRepository: class PrismaPasswordResetRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
-import { ForgotPasswordHandler } from './forgot-password.handler';
-import { ForgotPasswordCommand } from './forgot-password.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { ForgotPasswordCommand, ForgotPasswordHandler } from './forgot-password.handler';
+import {
+  PrismaPasswordResetRepository,
+} from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
 import { PasswordResetService } from '../../../infrastructure/security/password-reset.service';
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { RecaptchaService } from '../../../infrastructure/security/recaptcha.service';
@@ -14,8 +22,11 @@ import { RecaptchaService } from '../../../infrastructure/security/recaptcha.ser
 describe('ForgotPasswordHandler', () => {
   let handler: ForgotPasswordHandler;
 
-  let authRepository: {
+  let userQueryRepository: {
     findByEmail: jest.Mock;
+  };
+
+  let passwordResetRepository: {
     createPasswordResetToken: jest.Mock;
   };
 
@@ -45,8 +56,11 @@ describe('ForgotPasswordHandler', () => {
   };
 
   beforeEach(() => {
-    authRepository = {
+    userQueryRepository = {
       findByEmail: jest.fn().mockResolvedValue(user),
+    };
+
+    passwordResetRepository = {
       createPasswordResetToken: jest.fn().mockResolvedValue(undefined),
     };
 
@@ -66,7 +80,8 @@ describe('ForgotPasswordHandler', () => {
     };
 
     handler = new ForgotPasswordHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      userQueryRepository as unknown as PrismaUserQueryRepository,
+      passwordResetRepository as unknown as PrismaPasswordResetRepository,
       passwordResetService as unknown as PasswordResetService,
       nodemailerService as unknown as NodemailerService,
       recaptchaService as unknown as RecaptchaService,
@@ -88,11 +103,11 @@ describe('ForgotPasswordHandler', () => {
       recaptchaToken,
     );
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(email);
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(email);
 
     expect(passwordResetService.createTokenData).toHaveBeenCalled();
 
-    expect(authRepository.createPasswordResetToken).toHaveBeenCalledWith({
+    expect(passwordResetRepository.createPasswordResetToken).toHaveBeenCalledWith({
       ...tokenData,
       userId: user.id,
     });
@@ -112,13 +127,13 @@ describe('ForgotPasswordHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findByEmail).not.toHaveBeenCalled();
+    expect(userQueryRepository.findByEmail).not.toHaveBeenCalled();
     expect(passwordResetService.createTokenData).not.toHaveBeenCalled();
     expect(nodemailerService.sendPasswordResetEmail).not.toHaveBeenCalled();
   });
 
   it('should not reveal whether user exists when email is not registered', async () => {
-    authRepository.findByEmail.mockResolvedValue(null);
+    userQueryRepository.findByEmail.mockResolvedValue(null);
 
     await expect(
       handler.execute(
@@ -127,7 +142,7 @@ describe('ForgotPasswordHandler', () => {
     ).resolves.toBeUndefined();
 
     expect(passwordResetService.createTokenData).not.toHaveBeenCalled();
-    expect(authRepository.createPasswordResetToken).not.toHaveBeenCalled();
+    expect(passwordResetRepository.createPasswordResetToken).not.toHaveBeenCalled();
     expect(nodemailerService.sendPasswordResetEmail).not.toHaveBeenCalled();
   });
 
@@ -136,7 +151,7 @@ describe('ForgotPasswordHandler', () => {
       new ForgotPasswordCommand(email, recaptchaToken),
     );
 
-    expect(authRepository.createPasswordResetToken).toHaveBeenCalledWith(
+    expect(passwordResetRepository.createPasswordResetToken).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: user.id,
         tokenHash: tokenData.tokenHash,
@@ -166,6 +181,6 @@ describe('ForgotPasswordHandler', () => {
       ),
     ).rejects.toThrow('SMTP connection failed');
 
-    expect(authRepository.createPasswordResetToken).toHaveBeenCalled();
+    expect(passwordResetRepository.createPasswordResetToken).toHaveBeenCalled();
   });
 });

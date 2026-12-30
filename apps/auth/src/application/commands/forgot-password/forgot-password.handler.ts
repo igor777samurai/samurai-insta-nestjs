@@ -1,18 +1,29 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-
-import { ForgotPasswordCommand } from './forgot-password.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 import { PasswordResetService } from '../../../infrastructure/security/password-reset.service';
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { RecaptchaService } from '../../../infrastructure/security/recaptcha.service';
 import { RpcException } from '@nestjs/microservices';
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import {
+  PrismaPasswordResetRepository
+} from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
+
+export class ForgotPasswordCommand {
+  constructor(
+    public readonly email: string,
+    public readonly recaptchaToken: string,
+  ) {}
+}
 
 @CommandHandler(ForgotPasswordCommand)
 export class ForgotPasswordHandler
   implements ICommandHandler<ForgotPasswordCommand>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly userQueryRepository: PrismaUserQueryRepository,
+    private readonly passwordResetRepository: PrismaPasswordResetRepository,
     private readonly passwordResetService: PasswordResetService,
     private readonly nodemailerService: NodemailerService,
     private readonly recaptchaService: RecaptchaService,
@@ -31,7 +42,7 @@ export class ForgotPasswordHandler
       });
     }
 
-    const user = await this.authRepository.findByEmail(command.email);
+    const user = await this.userQueryRepository.findByEmail(command.email);
 
     // Не раскрываем, существует ли пользователь с таким email.
     if (!user) {
@@ -41,7 +52,7 @@ export class ForgotPasswordHandler
     const { token, tokenData } =
       this.passwordResetService.createTokenData();
 
-    await this.authRepository.createPasswordResetToken({
+    await this.passwordResetRepository.createPasswordResetToken({
       ...tokenData,
       userId: user.id,
     });

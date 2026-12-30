@@ -3,19 +3,23 @@ import {
     UpdateProfileCommand,
     UpdateProfileHandler,
 } from './update-profile.handler';
-import type { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
-
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-    PrismaAuthRepository: class {},
-}));
+import type { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import type { PrismaLocationQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-location.query-repository';
+import type { PrismaUserRepository } from '../../../infrastructure/persistence/repositories/prisma-user.repository';
 
 describe('UpdateProfileHandler', () => {
-    const mockAuthRepository = {
+    const mockUserQueryRepository = {
         findById: jest.fn(),
         findByUsername: jest.fn(),
+    };
+
+    const mockLocationQueryRepository = {
         findCountryById: jest.fn(),
         findCityById: jest.fn(),
+    };
+
+    const mockUserRepository = {
         updateProfile: jest.fn(),
     };
 
@@ -34,26 +38,34 @@ describe('UpdateProfileHandler', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        // Фиксируем текущую дату в тестах, чтобы проверка возраста 13+ работала стабильно в любом году
-        jest.useFakeTimers().setSystemTime(new Date('2026-12-24T12:00:00.000Z'));
 
-        handler = new UpdateProfileHandler(
-            mockAuthRepository as unknown as PrismaAuthRepository,
+        // Фиксируем текущую дату, чтобы проверка возраста 13+ работала стабильно.
+        jest.useFakeTimers().setSystemTime(
+          new Date('2026-12-24T12:00:00.000Z'),
         );
 
-        mockAuthRepository.findById.mockResolvedValue({ id: 1 });
-        mockAuthRepository.findByUsername.mockResolvedValue(null);
-        mockAuthRepository.findCountryById.mockResolvedValue({
+        handler = new UpdateProfileHandler(
+          mockUserRepository as unknown as PrismaUserRepository,
+          mockUserQueryRepository as unknown as PrismaUserQueryRepository,
+          mockLocationQueryRepository as unknown as PrismaLocationQueryRepository,
+        );
+
+        mockUserQueryRepository.findById.mockResolvedValue({ id: 1 });
+        mockUserQueryRepository.findByUsername.mockResolvedValue(null);
+
+        mockLocationQueryRepository.findCountryById.mockResolvedValue({
             id: 1,
             name: 'Belarus',
             code: 'BY',
         });
-        mockAuthRepository.findCityById.mockResolvedValue({
+
+        mockLocationQueryRepository.findCityById.mockResolvedValue({
             id: 2,
             name: 'Gomel',
             countryId: 1,
         });
-        mockAuthRepository.updateProfile.mockResolvedValue({
+
+        mockUserRepository.updateProfile.mockResolvedValue({
             id: 1,
             username: 'vlad_dev17',
             firstName: 'Vladislav',
@@ -71,11 +83,13 @@ describe('UpdateProfileHandler', () => {
     });
 
     it('should update profile successfully and allow keeping own username', async () => {
-        mockAuthRepository.findByUsername.mockResolvedValue({ id: 1 });
+        mockUserQueryRepository.findByUsername.mockResolvedValue({ id: 1 });
 
-        const result = await handler.execute(new UpdateProfileCommand(basePayload));
+        const result = await handler.execute(
+          new UpdateProfileCommand(basePayload),
+        );
 
-        expect(mockAuthRepository.updateProfile).toHaveBeenCalledWith(1, {
+        expect(mockUserRepository.updateProfile).toHaveBeenCalledWith(1, {
             username: 'vlad_dev17',
             firstName: 'Vladislav',
             lastName: 'Lapusta',
@@ -85,47 +99,49 @@ describe('UpdateProfileHandler', () => {
             cityId: 2,
             bio: 'Backend developer',
         });
+
         expect(result.dateOfBirth).toBe('2000-05-20');
     });
 
     it('should allow user turning 13 today', async () => {
         await expect(
-            handler.execute(
-                new UpdateProfileCommand({
-                    ...basePayload,
-                    dateOfBirth: '2013-12-24',
-                }),
-            ),
+          handler.execute(
+            new UpdateProfileCommand({
+                ...basePayload,
+                dateOfBirth: '2013-12-24',
+            }),
+          ),
         ).resolves.toBeDefined();
     });
 
     it('should reject user under 13 (turning 13 tomorrow)', async () => {
         const error = await handler
-            .execute(
-                new UpdateProfileCommand({
-                    ...basePayload,
-                    dateOfBirth: '2013-12-25',
-                }),
-            )
-            .catch((err: unknown) => err);
+          .execute(
+            new UpdateProfileCommand({
+                ...basePayload,
+                dateOfBirth: '2013-12-25',
+            }),
+          )
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({
             statusCode: 400,
             message: 'A user under 13 cannot create a profile',
         });
-        expect(mockAuthRepository.updateProfile).not.toHaveBeenCalled();
+
+        expect(mockUserRepository.updateProfile).not.toHaveBeenCalled();
     });
 
     it('should reject invalid calendar date like 2001-02-29', async () => {
         const error = await handler
-            .execute(
-                new UpdateProfileCommand({
-                    ...basePayload,
-                    dateOfBirth: '2001-02-29',
-                }),
-            )
-            .catch((err: unknown) => err);
+          .execute(
+            new UpdateProfileCommand({
+                ...basePayload,
+                dateOfBirth: '2001-02-29',
+            }),
+          )
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({
@@ -135,11 +151,11 @@ describe('UpdateProfileHandler', () => {
     });
 
     it('should throw 409 when username is taken by another user', async () => {
-        mockAuthRepository.findByUsername.mockResolvedValue({ id: 99 });
+        mockUserQueryRepository.findByUsername.mockResolvedValue({ id: 99 });
 
         const error = await handler
-            .execute(new UpdateProfileCommand(basePayload))
-            .catch((err: unknown) => err);
+          .execute(new UpdateProfileCommand(basePayload))
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({
@@ -150,14 +166,14 @@ describe('UpdateProfileHandler', () => {
 
     it('should throw 400 when cityId is provided without countryId', async () => {
         const error = await handler
-            .execute(
-                new UpdateProfileCommand({
-                    ...basePayload,
-                    countryId: null,
-                    cityId: 2,
-                }),
-            )
-            .catch((err: unknown) => err);
+          .execute(
+            new UpdateProfileCommand({
+                ...basePayload,
+                countryId: null,
+                cityId: 2,
+            }),
+          )
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({
@@ -167,21 +183,21 @@ describe('UpdateProfileHandler', () => {
     });
 
     it('should throw 400 when city does not belong to selected country', async () => {
-        mockAuthRepository.findCityById.mockResolvedValue({
+        mockLocationQueryRepository.findCityById.mockResolvedValue({
             id: 10,
             name: 'Warsaw',
             countryId: 4,
         });
 
         const error = await handler
-            .execute(
-                new UpdateProfileCommand({
-                    ...basePayload,
-                    countryId: 1,
-                    cityId: 10,
-                }),
-            )
-            .catch((err: unknown) => err);
+          .execute(
+            new UpdateProfileCommand({
+                ...basePayload,
+                countryId: 1,
+                cityId: 10,
+            }),
+          )
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({
@@ -191,11 +207,11 @@ describe('UpdateProfileHandler', () => {
     });
 
     it('should throw 404 when user does not exist', async () => {
-        mockAuthRepository.findById.mockResolvedValue(null);
+        mockUserQueryRepository.findById.mockResolvedValue(null);
 
         const error = await handler
-            .execute(new UpdateProfileCommand(basePayload))
-            .catch((err: unknown) => err);
+          .execute(new UpdateProfileCommand(basePayload))
+          .catch((err: unknown) => err);
 
         expect(error).toBeInstanceOf(RpcException);
         expect((error as RpcException).getError()).toEqual({

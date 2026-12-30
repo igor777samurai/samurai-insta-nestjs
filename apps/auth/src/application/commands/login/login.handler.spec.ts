@@ -1,12 +1,20 @@
+import {
+  PrismaUserQueryRepository,
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
+jest.mock('../../../infrastructure/persistence/query-repositories/prisma-user.query-repository', () => ({
+  PrismaUserQueryRepository: class PrismaUserQueryRepository {},
+}));
+
+jest.mock('../../../infrastructure/persistence/repositories/prisma-session.repository', () => ({
+  PrismaSessionRepository: class PrismaSessionRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
-import { LoginHandler } from './login.handler';
-import { LoginCommand } from './login.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { LoginCommand, LoginHandler } from './login.handler';
+import {
+  PrismaSessionRepository,
+} from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
@@ -14,8 +22,11 @@ import { PasswordHashService } from '../../../infrastructure/security/password-h
 describe('LoginHandler', () => {
   let handler: LoginHandler;
 
-  let authRepository: {
+  let userQueryRepository: {
     findByEmail: jest.Mock;
+  };
+
+  let sessionRepository: {
     createDevice: jest.Mock;
     createRefreshToken: jest.Mock;
   };
@@ -51,8 +62,11 @@ describe('LoginHandler', () => {
   const refreshTokenHash = 'hashed-refresh-token';
 
   beforeEach(() => {
-    authRepository = {
+    userQueryRepository = {
       findByEmail: jest.fn(),
+    };
+
+    sessionRepository = {
       createDevice: jest.fn(),
       createRefreshToken: jest.fn(),
     };
@@ -71,7 +85,8 @@ describe('LoginHandler', () => {
     };
 
     handler = new LoginHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      userQueryRepository as unknown as PrismaUserQueryRepository,
+      sessionRepository as unknown as PrismaSessionRepository,
       jwtTokenService as unknown as JwtTokenService,
       tokenHashService as unknown as TokenHashService,
       passwordHashService as unknown as PasswordHashService,
@@ -83,8 +98,8 @@ describe('LoginHandler', () => {
   });
 
   it('should login successfully with valid credentials', async () => {
-    authRepository.findByEmail.mockResolvedValue(user);
-    authRepository.createDevice.mockResolvedValue(device);
+    userQueryRepository.findByEmail.mockResolvedValue(user);
+    sessionRepository.createDevice.mockResolvedValue(device);
 
     await expect(
       handler.execute(
@@ -114,7 +129,7 @@ describe('LoginHandler', () => {
       'Password123',
     );
 
-    expect(authRepository.createDevice).toHaveBeenCalledWith({
+    expect(sessionRepository.createDevice).toHaveBeenCalledWith({
       userId: user.id,
       name: 'Chrome',
       userAgent: 'Chrome',
@@ -133,7 +148,7 @@ describe('LoginHandler', () => {
       sessionId: device.id,
     });
 
-    expect(authRepository.createRefreshToken).toHaveBeenCalledWith(
+    expect(sessionRepository.createRefreshToken).toHaveBeenCalledWith(
       expect.objectContaining({
         tokenHash: refreshTokenHash,
         userId: user.id,
@@ -144,7 +159,7 @@ describe('LoginHandler', () => {
   });
 
   it('should normalize email before searching for user', async () => {
-    authRepository.findByEmail.mockResolvedValue(null);
+    userQueryRepository.findByEmail.mockResolvedValue(null);
 
     await expect(
       handler.execute(
@@ -157,13 +172,13 @@ describe('LoginHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       'test@example.com',
     );
   });
 
   it('should reject when user does not exist', async () => {
-    authRepository.findByEmail.mockResolvedValue(null);
+    userQueryRepository.findByEmail.mockResolvedValue(null);
 
     await expect(
       handler.execute(
@@ -177,11 +192,11 @@ describe('LoginHandler', () => {
     ).rejects.toThrow(RpcException);
 
     expect(passwordHashService.verify).not.toHaveBeenCalled();
-    expect(authRepository.createDevice).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).not.toHaveBeenCalled();
   });
 
   it('should reject a user without a password hash', async () => {
-    authRepository.findByEmail.mockResolvedValue({
+    userQueryRepository.findByEmail.mockResolvedValue({
       ...user,
       passwordHash: null,
     });
@@ -198,11 +213,11 @@ describe('LoginHandler', () => {
     ).rejects.toThrow(RpcException);
 
     expect(passwordHashService.verify).not.toHaveBeenCalled();
-    expect(authRepository.createDevice).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).not.toHaveBeenCalled();
   });
 
   it('should reject an incorrect password', async () => {
-    authRepository.findByEmail.mockResolvedValue(user);
+    userQueryRepository.findByEmail.mockResolvedValue(user);
     passwordHashService.verify.mockResolvedValue(false);
 
     await expect(
@@ -216,11 +231,11 @@ describe('LoginHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.createDevice).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).not.toHaveBeenCalled();
   });
 
   it('should reject a user whose email is not verified', async () => {
-    authRepository.findByEmail.mockResolvedValue({
+    userQueryRepository.findByEmail.mockResolvedValue({
       ...user,
       isEmailVerified: false,
     });
@@ -236,12 +251,12 @@ describe('LoginHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.createDevice).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).not.toHaveBeenCalled();
   });
 
   it('should use fallback device information when values are missing', async () => {
-    authRepository.findByEmail.mockResolvedValue(user);
-    authRepository.createDevice.mockResolvedValue(device);
+    userQueryRepository.findByEmail.mockResolvedValue(user);
+    sessionRepository.createDevice.mockResolvedValue(device);
 
     await handler.execute(
       new LoginCommand({
@@ -252,7 +267,7 @@ describe('LoginHandler', () => {
       }),
     );
 
-    expect(authRepository.createDevice).toHaveBeenCalledWith({
+    expect(sessionRepository.createDevice).toHaveBeenCalledWith({
       userId: user.id,
       name: 'Unknown device',
       userAgent: 'Unknown',
@@ -261,8 +276,8 @@ describe('LoginHandler', () => {
   });
 
   it('should hash refresh token before saving it', async () => {
-    authRepository.findByEmail.mockResolvedValue(user);
-    authRepository.createDevice.mockResolvedValue(device);
+    userQueryRepository.findByEmail.mockResolvedValue(user);
+    sessionRepository.createDevice.mockResolvedValue(device);
 
     await handler.execute(
       new LoginCommand({
@@ -275,7 +290,7 @@ describe('LoginHandler', () => {
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(refreshToken);
 
-    expect(authRepository.createRefreshToken).toHaveBeenCalledWith(
+    expect(sessionRepository.createRefreshToken).toHaveBeenCalledWith(
       expect.objectContaining({
         tokenHash: refreshTokenHash,
       }),

@@ -1,16 +1,29 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-
-import { LoginCommand } from './login.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { RpcException } from '@nestjs/microservices';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
+
+export interface LoginData {
+  email: string;
+  password: string;
+  userAgent: string | undefined;
+  ipAddress: string | undefined;
+}
+
+export class LoginCommand {
+  constructor(public readonly data: LoginData) {}
+}
 
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly userQueryRepository: PrismaUserQueryRepository,
+    private readonly sessionRepository: PrismaSessionRepository,
     private readonly jwtTokenService: JwtTokenService,
     private readonly tokenHashService: TokenHashService,
     private readonly passwordHashService: PasswordHashService,
@@ -19,7 +32,7 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
   async execute(command: LoginCommand) {
     const { email, password, userAgent, ipAddress } = command.data;
 
-    const user = await this.authRepository.findByEmail(
+    const user = await this.userQueryRepository.findByEmail(
       email.trim().toLowerCase(),
     );
 
@@ -56,7 +69,7 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
       });
     }
 
-    const device = await this.authRepository.createDevice({
+    const device = await this.sessionRepository.createDevice({
       userId: user.id,
       name: userAgent || 'Unknown device',
       userAgent: userAgent || 'Unknown',
@@ -75,7 +88,7 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
     ]);
 
     const tokenHash = this.tokenHashService.hash(refreshToken);
-    await this.authRepository.createRefreshToken({
+    await this.sessionRepository.createRefreshToken({
       tokenHash,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       userId: user.id,

@@ -1,6 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+    PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserRepository } from '../../../infrastructure/persistence/repositories/prisma-user.repository';
 
 export class UpdateAvatarCommand {
     constructor(
@@ -14,10 +17,12 @@ export class UpdateAvatarCommand {
 export class UpdateAvatarHandler
     implements ICommandHandler<UpdateAvatarCommand>
 {
-    constructor(private readonly authRepository: PrismaAuthRepository) {}
+    constructor( private readonly userRepository: PrismaUserRepository,
+                 private readonly userQueryRepository: PrismaUserQueryRepository
+    ) {}
 
     async execute(command: UpdateAvatarCommand) {
-        const user = await this.authRepository.findProfileById(command.userId);
+        const user = await this.userQueryRepository.findProfileById(command.userId);
         if (!user) {
             throw new RpcException({
                 statusCode: 404,
@@ -27,7 +32,7 @@ export class UpdateAvatarHandler
 
         const oldAvatarFileKey = user.avatarFileKey;
 
-        const updated = await this.authRepository.updateAvatar(command.userId, {
+        const updated = await this.userRepository.updateAvatar(command.userId, {
             avatarUrl: command.avatarUrl,
             avatarFileKey: command.avatarFileKey,
         });

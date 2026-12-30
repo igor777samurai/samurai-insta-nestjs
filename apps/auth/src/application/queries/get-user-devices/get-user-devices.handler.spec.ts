@@ -1,11 +1,9 @@
-
 jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
-import { GetUserDevicesHandler } from './get-user-devices.handler';
-import { GetUserDevicesQuery } from './get-user-devices.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import { GetUserDevicesHandler, GetUserDevicesQuery } from './get-user-devices.handler';
 
 describe('GetUserDevicesHandler', () => {
   let handler: GetUserDevicesHandler;
@@ -33,7 +31,7 @@ describe('GetUserDevicesHandler', () => {
     };
 
     handler = new GetUserDevicesHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      authRepository as unknown as PrismaSessionQueryRepository,
     );
   });
 

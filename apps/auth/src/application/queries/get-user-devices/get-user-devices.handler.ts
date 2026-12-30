@@ -1,17 +1,23 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import {
+  PrismaSessionQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 
-import { GetUserDevicesQuery } from './get-user-devices.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+export class GetUserDevicesQuery {
+  constructor(
+    public readonly userId: number,
+  ) {}
+}
 
 @QueryHandler(GetUserDevicesQuery)
 export class GetUserDevicesHandler
   implements IQueryHandler<GetUserDevicesQuery>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly sessionQueryRepository: PrismaSessionQueryRepository,
   ) {}
 
   async execute(query: GetUserDevicesQuery) {
-    return this.authRepository.findDevicesByUserId(query.userId);
+    return this.sessionQueryRepository.findDevicesByUserId(query.userId);
   }
 }

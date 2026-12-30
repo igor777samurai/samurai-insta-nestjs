@@ -1,18 +1,23 @@
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
-}));
+jest.mock(
+  '../../../infrastructure/persistence/repositories/prisma-password-reset.repository',
+  () => ({
+    PrismaPasswordResetRepository: class PrismaPasswordResetRepository {},
+  }),
+);
 
 import { BadRequestException } from '@nestjs/common';
-import { ResetPasswordHandler } from './reset-password.handler';
-import { ResetPasswordCommand } from './reset-password.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+  ResetPasswordCommand,
+  ResetPasswordHandler,
+} from './reset-password.handler';
+import { PrismaPasswordResetRepository } from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
 
 describe('ResetPasswordHandler', () => {
   let handler: ResetPasswordHandler;
 
-  let authRepository: {
+  let passwordResetRepository: {
     resetPasswordWithToken: jest.Mock;
   };
 
@@ -30,7 +35,7 @@ describe('ResetPasswordHandler', () => {
   const newPasswordHash = 'hashed-new-password';
 
   beforeEach(() => {
-    authRepository = {
+    passwordResetRepository = {
       resetPasswordWithToken: jest.fn(),
     };
 
@@ -43,7 +48,7 @@ describe('ResetPasswordHandler', () => {
     };
 
     handler = new ResetPasswordHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      passwordResetRepository as unknown as PrismaPasswordResetRepository,
       tokenHashService as unknown as TokenHashService,
       passwordService as unknown as PasswordHashService,
     );
@@ -54,7 +59,7 @@ describe('ResetPasswordHandler', () => {
   });
 
   it('should reset password with a valid token', async () => {
-    authRepository.resetPasswordWithToken.mockResolvedValue(true);
+    passwordResetRepository.resetPasswordWithToken.mockResolvedValue(true);
 
     await expect(
       handler.execute(new ResetPasswordCommand(token, newPassword)),
@@ -62,23 +67,22 @@ describe('ResetPasswordHandler', () => {
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(token);
     expect(passwordService.hash).toHaveBeenCalledWith(newPassword);
-    expect(authRepository.resetPasswordWithToken).toHaveBeenCalledWith(
-      tokenHash,
-      newPasswordHash,
-    );
+
+    expect(
+      passwordResetRepository.resetPasswordWithToken,
+    ).toHaveBeenCalledWith(tokenHash, newPasswordHash);
   });
 
   it('should reject an invalid or expired reset token', async () => {
-    authRepository.resetPasswordWithToken.mockResolvedValue(false);
+    passwordResetRepository.resetPasswordWithToken.mockResolvedValue(false);
 
     await expect(
       handler.execute(new ResetPasswordCommand(token, newPassword)),
     ).rejects.toThrow(BadRequestException);
 
-    expect(authRepository.resetPasswordWithToken).toHaveBeenCalledWith(
-      tokenHash,
-      newPasswordHash,
-    );
+    expect(
+      passwordResetRepository.resetPasswordWithToken,
+    ).toHaveBeenCalledWith(tokenHash, newPasswordHash);
   });
 
   it('should propagate password hashing errors', async () => {
@@ -89,6 +93,8 @@ describe('ResetPasswordHandler', () => {
       handler.execute(new ResetPasswordCommand(token, newPassword)),
     ).rejects.toThrow('Password hashing failed');
 
-    expect(authRepository.resetPasswordWithToken).not.toHaveBeenCalled();
+    expect(
+      passwordResetRepository.resetPasswordWithToken,
+    ).not.toHaveBeenCalled();
   });
 });

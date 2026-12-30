@@ -1,6 +1,8 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+    PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
 export class GetMyProfileQuery {
     constructor(public readonly userId: number) {}
@@ -8,10 +10,12 @@ export class GetMyProfileQuery {
 
 @QueryHandler(GetMyProfileQuery)
 export class GetMyProfileHandler implements IQueryHandler<GetMyProfileQuery> {
-    constructor(private readonly authRepository: PrismaAuthRepository) {}
+    constructor(
+      private readonly userQueryRepository: PrismaUserQueryRepository,
+    ) {}
 
     async execute(query: GetMyProfileQuery) {
-        const user = await this.authRepository.findProfileById(query.userId);
+        const user = await this.userQueryRepository.findProfileById(query.userId);
 
         if (!user) {
             throw new RpcException({

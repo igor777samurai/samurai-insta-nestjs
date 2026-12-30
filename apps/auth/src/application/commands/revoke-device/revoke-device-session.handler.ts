@@ -1,17 +1,23 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { RevokeDeviceSessionCommand } from './revoke-device-session.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
+
+export class RevokeDeviceSessionCommand {
+  constructor(
+    public readonly deviceId: number,
+    public readonly userId: number,
+  ) {}
+}
 
 @CommandHandler(RevokeDeviceSessionCommand)
 export class RevokeDeviceSessionHandler
   implements ICommandHandler<RevokeDeviceSessionCommand>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly sessionRepository: PrismaSessionRepository,
   ) {}
 
   async execute(command: RevokeDeviceSessionCommand) {
-    return this.authRepository.revokeDeviceSession(
+    return this.sessionRepository.revokeDeviceSession(
       command.deviceId,
       command.userId,
     );

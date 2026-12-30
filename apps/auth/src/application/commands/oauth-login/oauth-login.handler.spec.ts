@@ -1,22 +1,28 @@
-
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
-}));
-
 import { RpcException } from '@nestjs/microservices';
-import { OAuthLoginHandler } from './oauth-login.handler';
-import { OAuthLoginCommand } from './oauth-login.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
-import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
-import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
+import {
+  OAuthLoginCommand,
+  OAuthLoginHandler,
+} from './oauth-login.handler';
+
+import type { PrismaOAuthRepository } from '../../../infrastructure/persistence/repositories/prisma-oauth.repository';
+import type { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import type { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
+import type { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
+import type { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 
 describe('OAuthLoginHandler', () => {
   let handler: OAuthLoginHandler;
 
-  let authRepository: {
-    findOAuthAccount: jest.Mock;
-    findByEmail: jest.Mock;
+  let oauthRepository: {
     createOAuthUser: jest.Mock;
+  };
+
+  let userQueryRepository: {
+    findByEmail: jest.Mock;
+    findOAuthAccount: jest.Mock;
+  };
+
+  let sessionRepository: {
     createDevice: jest.Mock;
     createRefreshToken: jest.Mock;
   };
@@ -55,10 +61,16 @@ describe('OAuthLoginHandler', () => {
   };
 
   beforeEach(() => {
-    authRepository = {
+    oauthRepository = {
+      createOAuthUser: jest.fn().mockResolvedValue(user),
+    };
+
+    userQueryRepository = {
       findOAuthAccount: jest.fn().mockResolvedValue(null),
       findByEmail: jest.fn().mockResolvedValue(null),
-      createOAuthUser: jest.fn().mockResolvedValue(user),
+    };
+
+    sessionRepository = {
       createDevice: jest.fn().mockResolvedValue(device),
       createRefreshToken: jest.fn().mockResolvedValue(undefined),
     };
@@ -73,7 +85,9 @@ describe('OAuthLoginHandler', () => {
     };
 
     handler = new OAuthLoginHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      oauthRepository as unknown as PrismaOAuthRepository,
+      userQueryRepository as unknown as PrismaUserQueryRepository,
+      sessionRepository as unknown as PrismaSessionRepository,
       jwtTokenService as unknown as JwtTokenService,
       tokenHashService as unknown as TokenHashService,
     );
@@ -92,16 +106,16 @@ describe('OAuthLoginHandler', () => {
       refreshToken,
     });
 
-    expect(authRepository.findOAuthAccount).toHaveBeenCalledWith(
+    expect(userQueryRepository.findOAuthAccount).toHaveBeenCalledWith(
       'GOOGLE',
       'google-123',
     );
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       'test@example.com',
     );
 
-    expect(authRepository.createOAuthUser).toHaveBeenCalledWith({
+    expect(oauthRepository.createOAuthUser).toHaveBeenCalledWith({
       provider: 'GOOGLE',
       providerAccountId: 'google-123',
       email: 'test@example.com',
@@ -109,7 +123,7 @@ describe('OAuthLoginHandler', () => {
       avatarUrl: 'https://example.com/avatar.png',
     });
 
-    expect(authRepository.createDevice).toHaveBeenCalledWith({
+    expect(sessionRepository.createDevice).toHaveBeenCalledWith({
       userId: user.id,
       name: 'Chrome',
       userAgent: 'Chrome',
@@ -127,37 +141,37 @@ describe('OAuthLoginHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findOAuthAccount).not.toHaveBeenCalled();
-    expect(authRepository.findByEmail).not.toHaveBeenCalled();
-    expect(authRepository.createOAuthUser).not.toHaveBeenCalled();
+    expect(userQueryRepository.findOAuthAccount).not.toHaveBeenCalled();
+    expect(userQueryRepository.findByEmail).not.toHaveBeenCalled();
+    expect(oauthRepository.createOAuthUser).not.toHaveBeenCalled();
   });
 
   it('should login using an existing OAuth account', async () => {
-    authRepository.findOAuthAccount.mockResolvedValue({
+    userQueryRepository.findOAuthAccount.mockResolvedValue({
       user,
     });
 
     await handler.execute(new OAuthLoginCommand(commandData));
 
-    expect(authRepository.findOAuthAccount).toHaveBeenCalledWith(
+    expect(userQueryRepository.findOAuthAccount).toHaveBeenCalledWith(
       'GOOGLE',
       'google-123',
     );
 
-    expect(authRepository.findByEmail).not.toHaveBeenCalled();
-    expect(authRepository.createOAuthUser).not.toHaveBeenCalled();
-    expect(authRepository.createDevice).toHaveBeenCalled();
+    expect(userQueryRepository.findByEmail).not.toHaveBeenCalled();
+    expect(oauthRepository.createOAuthUser).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).toHaveBeenCalled();
   });
 
   it('should reject linking OAuth account to an existing email', async () => {
-    authRepository.findByEmail.mockResolvedValue(user);
+    userQueryRepository.findByEmail.mockResolvedValue(user);
 
     await expect(
       handler.execute(new OAuthLoginCommand(commandData)),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.createOAuthUser).not.toHaveBeenCalled();
-    expect(authRepository.createDevice).not.toHaveBeenCalled();
+    expect(oauthRepository.createOAuthUser).not.toHaveBeenCalled();
+    expect(sessionRepository.createDevice).not.toHaveBeenCalled();
   });
 
   it('should normalize email before searching and creating OAuth user', async () => {
@@ -168,11 +182,11 @@ describe('OAuthLoginHandler', () => {
 
     await handler.execute(new OAuthLoginCommand(data));
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       'test@example.com',
     );
 
-    expect(authRepository.createOAuthUser).toHaveBeenCalledWith(
+    expect(oauthRepository.createOAuthUser).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'test@example.com',
       }),
@@ -198,7 +212,7 @@ describe('OAuthLoginHandler', () => {
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(refreshToken);
 
-    expect(authRepository.createRefreshToken).toHaveBeenCalledWith(
+    expect(sessionRepository.createRefreshToken).toHaveBeenCalledWith(
       expect.objectContaining({
         tokenHash: refreshTokenHash,
         userId: user.id,
@@ -230,12 +244,12 @@ describe('OAuthLoginHandler', () => {
     await handler.execute(
       new OAuthLoginCommand({
         ...commandData,
-        userAgent: undefined,
-        ipAddress: undefined,
+        userAgent: '',
+        ipAddress: '',
       }),
     );
 
-    expect(authRepository.createDevice).toHaveBeenCalledWith({
+    expect(sessionRepository.createDevice).toHaveBeenCalledWith({
       userId: user.id,
       name: 'Unknown device',
       userAgent: 'Unknown',

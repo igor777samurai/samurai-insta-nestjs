@@ -1,19 +1,34 @@
-
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
-import { RegisterUserCommand } from './register-user.command';
 import { EmailVerificationService } from '../../../infrastructure/security/email-verification.service';
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import {
+  PrismaEmailVerificationRepository
+} from '../../../infrastructure/persistence/repositories/prisma-email-verification.repository';
+
+export interface RegisterUserData {
+  username: string;
+  email: string;
+  password: string;
+  passwordConfirmation: string;
+  acceptedTerms: boolean;
+}
+
+export class RegisterUserCommand {
+  constructor(public readonly data: RegisterUserData) {}
+}
 
 @CommandHandler(RegisterUserCommand)
 export class RegisterUserHandler
   implements ICommandHandler<RegisterUserCommand>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly userQueryRepository: PrismaUserQueryRepository,
+    private readonly emailVerificationRepository: PrismaEmailVerificationRepository,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly nodemailerService: NodemailerService,
     private readonly passwordHashService: PasswordHashService,
@@ -45,7 +60,7 @@ export class RegisterUserHandler
     const normalizedEmail = email.trim().toLowerCase();
 
     const existingUser =
-      await this.authRepository.findByEmail(normalizedEmail);
+      await this.userQueryRepository.findByEmail(normalizedEmail);
 
     if (existingUser) {
       throw new RpcException({
@@ -61,7 +76,7 @@ export class RegisterUserHandler
 
     const normalizedUsername = username.trim();
 
-    const user = await this.authRepository.createUserWithEmailVerificationToken(
+    const user = await this.emailVerificationRepository.createUserWithEmailVerificationToken(
       {
         username: normalizedUsername,
         name: username.trim(),

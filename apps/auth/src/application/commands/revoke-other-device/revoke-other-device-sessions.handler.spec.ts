@@ -1,28 +1,26 @@
+import {
+  RevokeOtherDeviceSessionsCommand,
+  RevokeOtherDeviceSessionsHandler,
+} from './revoke-other-device-sessions.handler';
 
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
-}));
-
-import { RevokeOtherDeviceSessionsHandler } from './revoke-other-device-sessions.handler';
-import { RevokeOtherDeviceSessionsCommand } from './revoke-other-device-sessions.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import type { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 
 describe('RevokeOtherDeviceSessionsHandler', () => {
   let handler: RevokeOtherDeviceSessionsHandler;
 
-  let authRepository: {
+  let sessionRepository: {
     revokeOtherDeviceSessions: jest.Mock;
   };
 
   beforeEach(() => {
-    authRepository = {
+    sessionRepository = {
       revokeOtherDeviceSessions: jest.fn().mockResolvedValue({
         count: 2,
       }),
     };
 
     handler = new RevokeOtherDeviceSessionsHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      sessionRepository as unknown as PrismaSessionRepository,
     );
   });
 
@@ -38,16 +36,15 @@ describe('RevokeOtherDeviceSessionsHandler', () => {
       new RevokeOtherDeviceSessionsCommand(userId, currentDeviceId),
     );
 
-    expect(authRepository.revokeOtherDeviceSessions).toHaveBeenCalledWith(
-      userId,
-      currentDeviceId,
-    );
+    expect(
+      sessionRepository.revokeOtherDeviceSessions,
+    ).toHaveBeenCalledWith(userId, currentDeviceId);
   });
 
   it('should return repository result', async () => {
     const repositoryResult = { count: 2 };
 
-    authRepository.revokeOtherDeviceSessions.mockResolvedValue(
+    sessionRepository.revokeOtherDeviceSessions.mockResolvedValue(
       repositoryResult,
     );
 
@@ -59,7 +56,7 @@ describe('RevokeOtherDeviceSessionsHandler', () => {
   });
 
   it('should propagate repository errors', async () => {
-    authRepository.revokeOtherDeviceSessions.mockRejectedValue(
+    sessionRepository.revokeOtherDeviceSessions.mockRejectedValue(
       new Error('Database error'),
     );
 

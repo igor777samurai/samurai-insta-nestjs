@@ -1,18 +1,25 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import {
+  PrismaSessionQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 
-import { VerifyActiveSessionQuery } from './verify-active-session.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+export class VerifyActiveSessionQuery {
+  constructor(
+    public readonly userId: number,
+    public readonly sessionId: number,
+  ) {}
+}
 
 @QueryHandler(VerifyActiveSessionQuery)
 export class VerifyActiveSessionHandler
   implements IQueryHandler<VerifyActiveSessionQuery>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly sessionQueryRepository: PrismaSessionQueryRepository,
   ) {}
 
   async execute(query: VerifyActiveSessionQuery): Promise<boolean> {
-    const session = await this.authRepository.findActiveDeviceSession(
+    const session = await this.sessionQueryRepository.findActiveDeviceSession(
       query.sessionId,
       query.userId,
     );

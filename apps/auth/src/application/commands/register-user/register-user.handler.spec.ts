@@ -1,12 +1,24 @@
+jest.mock(
+  '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository',
+  () => ({
+    PrismaUserQueryRepository: class PrismaUserQueryRepository {},
+  }),
+);
 
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
-}));
+jest.mock(
+  '../../../infrastructure/persistence/repositories/prisma-email-verification.repository',
+  () => ({
+    PrismaEmailVerificationRepository: class PrismaEmailVerificationRepository {},
+  }),
+);
 
 import { RpcException } from '@nestjs/microservices';
-import { RegisterUserHandler } from './register-user.handler';
-import { RegisterUserCommand } from './register-user.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+  RegisterUserCommand,
+  RegisterUserHandler,
+} from './register-user.handler';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaEmailVerificationRepository } from '../../../infrastructure/persistence/repositories/prisma-email-verification.repository';
 import { EmailVerificationService } from '../../../infrastructure/security/email-verification.service';
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
@@ -14,8 +26,11 @@ import { PasswordHashService } from '../../../infrastructure/security/password-h
 describe('RegisterUserHandler', () => {
   let handler: RegisterUserHandler;
 
-  let authRepository: {
+  let userQueryRepository: {
     findByEmail: jest.Mock;
+  };
+
+  let emailVerificationRepository: {
     createUserWithEmailVerificationToken: jest.Mock;
   };
 
@@ -56,8 +71,11 @@ describe('RegisterUserHandler', () => {
   };
 
   beforeEach(() => {
-    authRepository = {
+    userQueryRepository = {
       findByEmail: jest.fn().mockResolvedValue(null),
+    };
+
+    emailVerificationRepository = {
       createUserWithEmailVerificationToken: jest
         .fn()
         .mockResolvedValue(createdUser),
@@ -79,7 +97,8 @@ describe('RegisterUserHandler', () => {
     };
 
     handler = new RegisterUserHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      userQueryRepository as unknown as PrismaUserQueryRepository,
+      emailVerificationRepository as unknown as PrismaEmailVerificationRepository,
       emailVerificationService as unknown as EmailVerificationService,
       nodemailerService as unknown as NodemailerService,
       passwordHashService as unknown as PasswordHashService,
@@ -101,7 +120,7 @@ describe('RegisterUserHandler', () => {
       isEmailVerified: false,
     });
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       'test@example.com',
     );
 
@@ -110,7 +129,7 @@ describe('RegisterUserHandler', () => {
     expect(emailVerificationService.createTokenData).toHaveBeenCalled();
 
     expect(
-      authRepository.createUserWithEmailVerificationToken,
+      emailVerificationRepository.createUserWithEmailVerificationToken,
     ).toHaveBeenCalledWith(
       {
         username: 'testuser',
@@ -137,7 +156,7 @@ describe('RegisterUserHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findByEmail).not.toHaveBeenCalled();
+    expect(userQueryRepository.findByEmail).not.toHaveBeenCalled();
     expect(passwordHashService.hash).not.toHaveBeenCalled();
   });
 
@@ -151,24 +170,25 @@ describe('RegisterUserHandler', () => {
       ),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findByEmail).not.toHaveBeenCalled();
+    expect(userQueryRepository.findByEmail).not.toHaveBeenCalled();
     expect(passwordHashService.hash).not.toHaveBeenCalled();
   });
 
   it('should reject when email is already registered', async () => {
-    authRepository.findByEmail.mockResolvedValue(createdUser);
+    userQueryRepository.findByEmail.mockResolvedValue(createdUser);
 
     await expect(
       handler.execute(new RegisterUserCommand(validData)),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       validData.email,
     );
 
     expect(passwordHashService.hash).not.toHaveBeenCalled();
+
     expect(
-      authRepository.createUserWithEmailVerificationToken,
+      emailVerificationRepository.createUserWithEmailVerificationToken,
     ).not.toHaveBeenCalled();
   });
 
@@ -180,7 +200,7 @@ describe('RegisterUserHandler', () => {
       }),
     );
 
-    expect(authRepository.findByEmail).toHaveBeenCalledWith(
+    expect(userQueryRepository.findByEmail).toHaveBeenCalledWith(
       'test@example.com',
     );
   });
@@ -194,7 +214,7 @@ describe('RegisterUserHandler', () => {
     );
 
     expect(
-      authRepository.createUserWithEmailVerificationToken,
+      emailVerificationRepository.createUserWithEmailVerificationToken,
     ).toHaveBeenCalledWith(
       expect.objectContaining({
         username: 'testuser',
@@ -203,7 +223,6 @@ describe('RegisterUserHandler', () => {
       tokenData,
     );
   });
-
 
   it('should not fail registration if sending verification email fails', async () => {
     const consoleErrorSpy = jest
@@ -225,7 +244,7 @@ describe('RegisterUserHandler', () => {
     });
 
     expect(
-      authRepository.createUserWithEmailVerificationToken,
+      emailVerificationRepository.createUserWithEmailVerificationToken,
     ).toHaveBeenCalled();
 
     expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -239,18 +258,16 @@ describe('RegisterUserHandler', () => {
   it('should not send verification email before user is created', async () => {
     const callOrder: string[] = [];
 
-    authRepository.createUserWithEmailVerificationToken.mockImplementation(
+    emailVerificationRepository.createUserWithEmailVerificationToken.mockImplementation(
       async () => {
         callOrder.push('createUser');
         return createdUser;
       },
     );
 
-    nodemailerService.sendRegistrationEmail.mockImplementation(
-      async () => {
-        callOrder.push('sendEmail');
-      },
-    );
+    nodemailerService.sendRegistrationEmail.mockImplementation(async () => {
+      callOrder.push('sendEmail');
+    });
 
     await handler.execute(new RegisterUserCommand(validData));
 

@@ -1,17 +1,36 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-
-import { OAuthLoginCommand } from './oauth-login.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
+import { PrismaOAuthRepository } from '../../../infrastructure/persistence/repositories/prisma-oauth.repository';
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
+
+export interface OAuthLoginData {
+  provider: 'GOOGLE' | 'GITHUB';
+  providerAccountId: string;
+  email: string;
+  emailVerified: boolean;
+  name: string;
+  avatarUrl?: string | null;
+  userAgent: string;
+  ipAddress: string;
+}
+
+export class OAuthLoginCommand {
+  constructor(public readonly data: OAuthLoginData) {}
+}
 
 @CommandHandler(OAuthLoginCommand)
 export class OAuthLoginHandler
   implements ICommandHandler<OAuthLoginCommand>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly oauthRepository: PrismaOAuthRepository,
+    private readonly userQueryRepository: PrismaUserQueryRepository,
+    private readonly sessionRepository: PrismaSessionRepository,
     private readonly jwtTokenService: JwtTokenService,
     private readonly tokenHashService: TokenHashService,
   ) {}
@@ -37,7 +56,7 @@ export class OAuthLoginHandler
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    let oauthAccount = await this.authRepository.findOAuthAccount(
+    let oauthAccount = await this.userQueryRepository.findOAuthAccount(
       provider,
       providerAccountId,
     );
@@ -47,7 +66,7 @@ export class OAuthLoginHandler
     if (oauthAccount) {
       user = oauthAccount.user;
     } else {
-      const existingUser = await this.authRepository.findByEmail(
+      const existingUser = await this.userQueryRepository.findByEmail(
         normalizedEmail,
       );
 
@@ -59,7 +78,7 @@ export class OAuthLoginHandler
         });
       }
 
-      user = await this.authRepository.createOAuthUser({
+      user = await this.oauthRepository.createOAuthUser({
         provider,
         providerAccountId,
         email: normalizedEmail,
@@ -68,7 +87,7 @@ export class OAuthLoginHandler
       });
     }
 
-    const device = await this.authRepository.createDevice({
+    const device = await this.sessionRepository.createDevice({
       userId: user.id,
       name: userAgent || 'Unknown device',
       userAgent: userAgent || 'Unknown',
@@ -88,7 +107,7 @@ export class OAuthLoginHandler
 
     const tokenHash = this.tokenHashService.hash(refreshToken);
 
-    await this.authRepository.createRefreshToken({
+    await this.sessionRepository.createRefreshToken({
       tokenHash,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       userId: user.id,

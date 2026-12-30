@@ -2,18 +2,25 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-
-import { ResetPasswordCommand } from './reset-password.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
+import {
+  PrismaPasswordResetRepository
+} from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
+
+export class ResetPasswordCommand {
+  constructor(
+    public readonly token: string,
+    public readonly newPassword: string,
+  ) {}
+}
 
 @CommandHandler(ResetPasswordCommand)
 export class ResetPasswordHandler
   implements ICommandHandler<ResetPasswordCommand>
 {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly passwordResetRepository: PrismaPasswordResetRepository,
     private readonly tokenHashService: TokenHashService,
     private readonly passwordService: PasswordHashService,
   ) {}
@@ -25,7 +32,7 @@ export class ResetPasswordHandler
       command.newPassword,
     );
 
-    const isReset = await this.authRepository.resetPasswordWithToken(
+    const isReset = await this.passwordResetRepository.resetPasswordWithToken(
       tokenHash,
       newPasswordHash,
     );

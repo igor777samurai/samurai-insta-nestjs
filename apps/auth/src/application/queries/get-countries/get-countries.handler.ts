@@ -1,5 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+    PrismaLocationQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-location.query-repository';
 
 export class GetCountriesQuery {
     constructor(public readonly search?: string) {}
@@ -7,9 +9,11 @@ export class GetCountriesQuery {
 
 @QueryHandler(GetCountriesQuery)
 export class GetCountriesHandler implements IQueryHandler<GetCountriesQuery> {
-    constructor(private readonly authRepository: PrismaAuthRepository) {}
+    constructor(
+      private readonly locationQueryRepository: PrismaLocationQueryRepository,
+    ) {}
 
     async execute(query: GetCountriesQuery) {
-        return this.authRepository.findCountries(query.search);
+        return this.locationQueryRepository.findCountries(query.search);
     }
 }

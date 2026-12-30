@@ -1,12 +1,13 @@
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
 jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
-import { GetMeHandler } from './get-me.handler';
-import { GetMeQuery } from './get-me.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { GetMeHandler, GetMeQuery } from './get-me.handler';
 
 describe('GetMeHandler', () => {
   let handler: GetMeHandler;
@@ -32,7 +33,7 @@ describe('GetMeHandler', () => {
     };
 
     handler = new GetMeHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      authRepository as unknown as PrismaUserQueryRepository,
     );
   });
 

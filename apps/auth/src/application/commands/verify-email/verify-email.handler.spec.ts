@@ -1,19 +1,39 @@
-jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
-  PrismaAuthRepository: class PrismaAuthRepository {},
+import {
+  PrismaEmailVerificationQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-email-verification.query-repository';
+
+jest.mock('../../../infrastructure/persistence/query-repositories/prisma-email-verification.query-repository', () => ({
+  PrismaEmailVerificationQueryRepository: class PrismaEmailVerificationQueryRepository {},
+}));
+
+jest.mock('../../../infrastructure/persistence/repositories/prisma-email-verification.repository', () => ({
+  PrismaEmailVerificationRepository: class PrismaEmailVerificationRepository {},
+}));
+
+jest.mock('../../../infrastructure/persistence/repositories/prisma-user.repository', () => ({
+  PrismaUserRepository: class PrismaUserRepository {},
 }));
 
 import { RpcException } from '@nestjs/microservices';
-import { VerifyEmailHandler } from './verify-email.handler';
-import { VerifyEmailCommand } from './verify-email.command';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { VerifyEmailCommand, VerifyEmailHandler } from './verify-email.handler';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
+import {
+  PrismaEmailVerificationRepository
+} from '../../../infrastructure/persistence/repositories/prisma-email-verification.repository';
+import { PrismaUserRepository } from '../../../infrastructure/persistence/repositories/prisma-user.repository';
 
 describe('VerifyEmailHandler', () => {
   let handler: VerifyEmailHandler;
 
-  let authRepository: {
+  let emailVerificationQueryRepository: {
     findEmailVerificationTokenByHash: jest.Mock;
+  };
+
+  let emailVerificationRepository: {
     markEmailVerificationTokenAsUsed: jest.Mock;
+  };
+
+  let userRepository: {
     verifyUserEmail: jest.Mock;
   };
 
@@ -32,9 +52,15 @@ describe('VerifyEmailHandler', () => {
   };
 
   beforeEach(() => {
-    authRepository = {
+    emailVerificationQueryRepository = {
       findEmailVerificationTokenByHash: jest.fn(),
+    };
+
+    emailVerificationRepository = {
       markEmailVerificationTokenAsUsed: jest.fn(),
+    };
+
+    userRepository = {
       verifyUserEmail: jest.fn(),
     };
 
@@ -43,7 +69,9 @@ describe('VerifyEmailHandler', () => {
     };
 
     handler = new VerifyEmailHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      emailVerificationRepository as unknown as PrismaEmailVerificationRepository,
+      emailVerificationQueryRepository as unknown as PrismaEmailVerificationQueryRepository,
+      userRepository as unknown as PrismaUserRepository,
       tokenHashService as unknown as TokenHashService,
     );
   });
@@ -53,14 +81,14 @@ describe('VerifyEmailHandler', () => {
   });
 
   it('should verify user email with a valid token', async () => {
-    authRepository.findEmailVerificationTokenByHash.mockResolvedValue({
+    emailVerificationQueryRepository.findEmailVerificationTokenByHash.mockResolvedValue({
       userId: 1,
       usedAt: null,
       expiresAt: new Date(Date.now() + 60_000),
     });
 
-    authRepository.markEmailVerificationTokenAsUsed.mockResolvedValue({});
-    authRepository.verifyUserEmail.mockResolvedValue(user);
+    emailVerificationRepository.markEmailVerificationTokenAsUsed.mockResolvedValue({});
+    userRepository.verifyUserEmail.mockResolvedValue(user);
 
     await expect(
       handler.execute(new VerifyEmailCommand(token)),
@@ -72,30 +100,30 @@ describe('VerifyEmailHandler', () => {
     });
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(token);
-    expect(authRepository.findEmailVerificationTokenByHash)
+    expect(emailVerificationQueryRepository.findEmailVerificationTokenByHash)
       .toHaveBeenCalledWith(tokenHash);
 
-    expect(authRepository.markEmailVerificationTokenAsUsed)
+    expect(emailVerificationRepository.markEmailVerificationTokenAsUsed)
       .toHaveBeenCalledWith(tokenHash);
 
-    expect(authRepository.verifyUserEmail).toHaveBeenCalledWith(1);
+    expect(userRepository.verifyUserEmail).toHaveBeenCalledWith(1);
   });
 
   it('should reject a token that does not exist', async () => {
-    authRepository.findEmailVerificationTokenByHash.mockResolvedValue(null);
+    emailVerificationQueryRepository.findEmailVerificationTokenByHash.mockResolvedValue(null);
 
     await expect(
       handler.execute(new VerifyEmailCommand(token)),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.markEmailVerificationTokenAsUsed)
+    expect(emailVerificationRepository.markEmailVerificationTokenAsUsed)
       .not.toHaveBeenCalled();
 
-    expect(authRepository.verifyUserEmail).not.toHaveBeenCalled();
+    expect(userRepository.verifyUserEmail).not.toHaveBeenCalled();
   });
 
   it('should reject an already used token', async () => {
-    authRepository.findEmailVerificationTokenByHash.mockResolvedValue({
+    emailVerificationQueryRepository.findEmailVerificationTokenByHash.mockResolvedValue({
       userId: 1,
       usedAt: new Date(),
       expiresAt: new Date(Date.now() + 60_000),
@@ -105,14 +133,14 @@ describe('VerifyEmailHandler', () => {
       handler.execute(new VerifyEmailCommand(token)),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.markEmailVerificationTokenAsUsed)
+    expect(emailVerificationRepository.markEmailVerificationTokenAsUsed)
       .not.toHaveBeenCalled();
 
-    expect(authRepository.verifyUserEmail).not.toHaveBeenCalled();
+    expect(userRepository.verifyUserEmail).not.toHaveBeenCalled();
   });
 
   it('should reject an expired token', async () => {
-    authRepository.findEmailVerificationTokenByHash.mockResolvedValue({
+    emailVerificationQueryRepository.findEmailVerificationTokenByHash.mockResolvedValue({
       userId: 1,
       usedAt: null,
       expiresAt: new Date(Date.now() - 60_000),
@@ -122,28 +150,28 @@ describe('VerifyEmailHandler', () => {
       handler.execute(new VerifyEmailCommand(token)),
     ).rejects.toThrow(RpcException);
 
-    expect(authRepository.markEmailVerificationTokenAsUsed)
+    expect(emailVerificationRepository.markEmailVerificationTokenAsUsed)
       .not.toHaveBeenCalled();
 
-    expect(authRepository.verifyUserEmail).not.toHaveBeenCalled();
+    expect(userRepository.verifyUserEmail).not.toHaveBeenCalled();
   });
 
   it('should mark token as used before verifying user email', async () => {
     const callOrder: string[] = [];
 
-    authRepository.findEmailVerificationTokenByHash.mockResolvedValue({
+    emailVerificationQueryRepository.findEmailVerificationTokenByHash.mockResolvedValue({
       userId: 1,
       usedAt: null,
       expiresAt: new Date(Date.now() + 60_000),
     });
 
-    authRepository.markEmailVerificationTokenAsUsed.mockImplementation(
+    emailVerificationRepository.markEmailVerificationTokenAsUsed.mockImplementation(
       async () => {
         callOrder.push('markUsed');
       },
     );
 
-    authRepository.verifyUserEmail.mockImplementation(async () => {
+    userRepository.verifyUserEmail.mockImplementation(async () => {
       callOrder.push('verifyEmail');
       return user;
     });

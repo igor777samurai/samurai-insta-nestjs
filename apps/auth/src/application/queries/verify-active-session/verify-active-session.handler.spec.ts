@@ -1,11 +1,12 @@
+import {
+  PrismaSessionQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 
 jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
-import { VerifyActiveSessionHandler } from './verify-active-session.handler';
-import { VerifyActiveSessionQuery } from './verify-active-session.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { VerifyActiveSessionHandler, VerifyActiveSessionQuery } from './verify-active-session.handler';
 
 describe('VerifyActiveSessionHandler', () => {
   let handler: VerifyActiveSessionHandler;
@@ -23,7 +24,7 @@ describe('VerifyActiveSessionHandler', () => {
     };
 
     handler = new VerifyActiveSessionHandler(
-      authRepository as unknown as PrismaAuthRepository,
+      authRepository as unknown as PrismaSessionQueryRepository,
     );
   });
 

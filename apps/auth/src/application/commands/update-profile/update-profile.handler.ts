@@ -1,6 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import { PrismaUserRepository } from '../../../infrastructure/persistence/repositories/prisma-user.repository';
+import {
+    PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import {
+    PrismaLocationQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-location.query-repository';
 
 export interface UpdateProfilePayload {
     userId: number;
@@ -21,7 +27,9 @@ export class UpdateProfileCommand {
 export class UpdateProfileHandler
     implements ICommandHandler<UpdateProfileCommand>
 {
-    constructor(private readonly authRepository: PrismaAuthRepository) {}
+    constructor(private readonly userRepository: PrismaUserRepository,
+                private readonly userQueryRepository: PrismaUserQueryRepository,
+                private readonly locationQueryRepository: PrismaLocationQueryRepository,) {}
 
     async execute(command: UpdateProfileCommand) {
         const {
@@ -35,7 +43,7 @@ export class UpdateProfileHandler
             aboutMe,
         } = command.data;
 
-        const existingUser = await this.authRepository.findById(userId);
+        const existingUser = await this.userQueryRepository.findById(userId);
         if (!existingUser) {
             throw new RpcException({
                 statusCode: 404,
@@ -49,7 +57,7 @@ export class UpdateProfileHandler
 
         // Проверка уникальности username (разрешаем оставить свой же текущий username)
         const userWithSameUsername =
-            await this.authRepository.findByUsername(normalizedUsername);
+            await this.userQueryRepository.findByUsername(normalizedUsername);
         if (userWithSameUsername && userWithSameUsername.id !== userId) {
             throw new RpcException({
                 statusCode: 409,
@@ -75,7 +83,7 @@ export class UpdateProfileHandler
 
         if (normalizedCountryId !== null) {
             const country =
-                await this.authRepository.findCountryById(normalizedCountryId);
+                await this.locationQueryRepository.findCountryById(normalizedCountryId);
             if (!country) {
                 throw new RpcException({
                     statusCode: 400,
@@ -85,7 +93,7 @@ export class UpdateProfileHandler
         }
 
         if (normalizedCityId !== null) {
-            const city = await this.authRepository.findCityById(normalizedCityId);
+            const city = await this.locationQueryRepository.findCityById(normalizedCityId);
             if (!city) {
                 throw new RpcException({
                     statusCode: 400,
@@ -102,7 +110,7 @@ export class UpdateProfileHandler
         }
 
         try {
-            const updated = await this.authRepository.updateProfile(userId, {
+            const updated = await this.userRepository.updateProfile(userId, {
                 username: normalizedUsername,
                 firstName: normalizedFirstName,
                 lastName: normalizedLastName,

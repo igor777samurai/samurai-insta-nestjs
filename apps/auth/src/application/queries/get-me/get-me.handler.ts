@@ -1,16 +1,23 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-import { GetMeQuery } from './get-me.query';
-import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
+import {
+  PrismaUserQueryRepository
+} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+
+export class GetMeQuery {
+  constructor(
+    public readonly userId: number,
+  ) {}
+}
 
 @QueryHandler(GetMeQuery)
 export class GetMeHandler implements IQueryHandler<GetMeQuery> {
   constructor(
-    private readonly authRepository: PrismaAuthRepository,
+    private readonly userQueryRepository: PrismaUserQueryRepository,
   ) {}
 
   async execute(query: GetMeQuery) {
-    const user = await this.authRepository.findById(query.userId);
+    const user = await this.userQueryRepository.findById(query.userId);
 
     if (!user) {
       throw new RpcException({

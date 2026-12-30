@@ -35,6 +35,27 @@ import {GetMyProfileHandler} from "./application/queries/get-my-profile/get-my-p
 import {UpdateProfileHandler} from "./application/commands/update-profile/update-profile.handler";
 import {UpdateAvatarHandler} from "./application/commands/update-avatar/update-avatar.handler";
 import {DeleteAvatarHandler} from "./application/commands/delete-avatar/delete-avatar.handler";
+import { PrismaSessionRepository } from './infrastructure/persistence/repositories/prisma-session.repository';
+import { PrismaUserRepository } from './infrastructure/persistence/repositories/prisma-user.repository';
+import { PrismaOAuthRepository } from './infrastructure/persistence/repositories/prisma-oauth.repository';
+import {
+  PrismaUserQueryRepository
+} from './infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import {
+  PrismaSessionQueryRepository
+} from './infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import {
+  PrismaLocationQueryRepository
+} from './infrastructure/persistence/query-repositories/prisma-location.query-repository';
+import {
+  PrismaEmailVerificationRepository
+} from './infrastructure/persistence/repositories/prisma-email-verification.repository';
+import {
+  PrismaPasswordResetRepository
+} from './infrastructure/persistence/repositories/prisma-password-reset.repository';
+import {
+  PrismaEmailVerificationQueryRepository
+} from './infrastructure/persistence/query-repositories/prisma-email-verification.query-repository';
 
 @Module({
   imports: [
@@ -56,6 +77,16 @@ import {DeleteAvatarHandler} from "./application/commands/delete-avatar/delete-a
   controllers: [AuthMessageController],
   providers: [
     PrismaAuthRepository,
+
+    PrismaUserRepository,
+    PrismaSessionRepository,
+    PrismaPasswordResetRepository,
+    PrismaEmailVerificationRepository,
+    PrismaOAuthRepository,
+    PrismaEmailVerificationQueryRepository,
+    PrismaUserQueryRepository,
+    PrismaSessionQueryRepository,
+    PrismaLocationQueryRepository,
 
     JwtTokenService,
     TokenHashService,
