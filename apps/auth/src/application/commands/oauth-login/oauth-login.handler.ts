@@ -3,9 +3,7 @@ import { RpcException } from '@nestjs/microservices';
 import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PrismaOAuthRepository } from '../../../infrastructure/persistence/repositories/prisma-oauth.repository';
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 
 export interface OAuthLoginData {
@@ -24,9 +22,7 @@ export class OAuthLoginCommand {
 }
 
 @CommandHandler(OAuthLoginCommand)
-export class OAuthLoginHandler
-  implements ICommandHandler<OAuthLoginCommand>
-{
+export class OAuthLoginHandler implements ICommandHandler<OAuthLoginCommand> {
   constructor(
     private readonly oauthRepository: PrismaOAuthRepository,
     private readonly userQueryRepository: PrismaUserQueryRepository,
@@ -47,7 +43,7 @@ export class OAuthLoginHandler
       ipAddress,
     } = command.data;
 
-    if (!emailVerified) { 
+    if (!emailVerified) {
       throw new RpcException({
         statusCode: 403,
         message: 'Your email address must be verified by the OAuth provider.',
@@ -66,9 +62,8 @@ export class OAuthLoginHandler
     if (oauthAccount) {
       user = oauthAccount.user;
     } else {
-      const existingUser = await this.userQueryRepository.findByEmail(
-        normalizedEmail,
-      );
+      const existingUser =
+        await this.userQueryRepository.findByEmail(normalizedEmail);
 
       if (existingUser) {
         throw new RpcException({

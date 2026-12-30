@@ -11,11 +11,11 @@ export class PrismaLocationQueryRepository {
     return this.prisma.country.findMany({
       where: trimmed
         ? {
-          name: {
-            contains: trimmed,
-            mode: 'insensitive',
-          },
-        }
+            name: {
+              contains: trimmed,
+              mode: 'insensitive',
+            },
+          }
         : undefined,
       select: {
         id: true,
@@ -45,11 +45,11 @@ export class PrismaLocationQueryRepository {
         countryId,
         ...(trimmed
           ? {
-            name: {
-              contains: trimmed,
-              mode: 'insensitive',
-            },
-          }
+              name: {
+                contains: trimmed,
+                mode: 'insensitive',
+              },
+            }
           : {}),
       },
       select: {

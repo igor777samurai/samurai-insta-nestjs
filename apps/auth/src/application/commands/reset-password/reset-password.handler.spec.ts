@@ -68,9 +68,10 @@ describe('ResetPasswordHandler', () => {
     expect(tokenHashService.hash).toHaveBeenCalledWith(token);
     expect(passwordService.hash).toHaveBeenCalledWith(newPassword);
 
-    expect(
-      passwordResetRepository.resetPasswordWithToken,
-    ).toHaveBeenCalledWith(tokenHash, newPasswordHash);
+    expect(passwordResetRepository.resetPasswordWithToken).toHaveBeenCalledWith(
+      tokenHash,
+      newPasswordHash,
+    );
   });
 
   it('should reject an invalid or expired reset token', async () => {
@@ -80,9 +81,10 @@ describe('ResetPasswordHandler', () => {
       handler.execute(new ResetPasswordCommand(token, newPassword)),
     ).rejects.toThrow(BadRequestException);
 
-    expect(
-      passwordResetRepository.resetPasswordWithToken,
-    ).toHaveBeenCalledWith(tokenHash, newPasswordHash);
+    expect(passwordResetRepository.resetPasswordWithToken).toHaveBeenCalledWith(
+      tokenHash,
+      newPasswordHash,
+    );
   });
 
   it('should propagate password hashing errors', async () => {

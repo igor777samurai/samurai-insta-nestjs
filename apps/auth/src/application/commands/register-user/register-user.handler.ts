@@ -3,12 +3,8 @@ import { RpcException } from '@nestjs/microservices';
 import { EmailVerificationService } from '../../../infrastructure/security/email-verification.service';
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
-import {
-  PrismaEmailVerificationRepository
-} from '../../../infrastructure/persistence/repositories/prisma-email-verification.repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaEmailVerificationRepository } from '../../../infrastructure/persistence/repositories/prisma-email-verification.repository';
 
 export interface RegisterUserData {
   username: string;
@@ -23,9 +19,7 @@ export class RegisterUserCommand {
 }
 
 @CommandHandler(RegisterUserCommand)
-export class RegisterUserHandler
-  implements ICommandHandler<RegisterUserCommand>
-{
+export class RegisterUserHandler implements ICommandHandler<RegisterUserCommand> {
   constructor(
     private readonly userQueryRepository: PrismaUserQueryRepository,
     private readonly emailVerificationRepository: PrismaEmailVerificationRepository,
@@ -35,13 +29,8 @@ export class RegisterUserHandler
   ) {}
 
   async execute(command: RegisterUserCommand) {
-    const {
-      username,
-      email,
-      password,
-      passwordConfirmation,
-      acceptedTerms,
-    } = command.data;
+    const { username, email, password, passwordConfirmation, acceptedTerms } =
+      command.data;
 
     if (password !== passwordConfirmation) {
       throw new RpcException({
@@ -76,21 +65,19 @@ export class RegisterUserHandler
 
     const normalizedUsername = username.trim();
 
-    const user = await this.emailVerificationRepository.createUserWithEmailVerificationToken(
-      {
-        username: normalizedUsername,
-        name: username.trim(),
-        email: normalizedEmail,
-        passwordHash,
-      },
-      tokenData,
-    );
+    const user =
+      await this.emailVerificationRepository.createUserWithEmailVerificationToken(
+        {
+          username: normalizedUsername,
+          name: username.trim(),
+          email: normalizedEmail,
+          passwordHash,
+        },
+        tokenData,
+      );
 
     try {
-      await this.nodemailerService.sendRegistrationEmail(
-        user.email,
-        token,
-      );
+      await this.nodemailerService.sendRegistrationEmail(user.email, token);
     } catch (error) {
       console.error('Send registration email error:', error);
     }

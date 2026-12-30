@@ -20,7 +20,9 @@ function Match(property: string, validationOptions?: ValidationOptions) {
       validator: {
         validate(value: unknown, args: ValidationArguments) {
           const [relatedProperty] = args.constraints;
-          return value === (args.object as Record<string, unknown>)[relatedProperty];
+          return (
+            value === (args.object as Record<string, unknown>)[relatedProperty]
+          );
         },
       },
     });

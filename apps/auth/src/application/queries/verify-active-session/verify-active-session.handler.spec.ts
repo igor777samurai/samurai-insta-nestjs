@@ -1,12 +1,13 @@
-import {
-  PrismaSessionQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 
 jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
-import { VerifyActiveSessionHandler, VerifyActiveSessionQuery } from './verify-active-session.handler';
+import {
+  VerifyActiveSessionHandler,
+  VerifyActiveSessionQuery,
+} from './verify-active-session.handler';
 
 describe('VerifyActiveSessionHandler', () => {
   let handler: VerifyActiveSessionHandler;
@@ -33,9 +34,7 @@ describe('VerifyActiveSessionHandler', () => {
   });
 
   it('should return true when active session exists', async () => {
-    const result = await handler.execute(
-      new VerifyActiveSessionQuery(10, 1),
-    );
+    const result = await handler.execute(new VerifyActiveSessionQuery(10, 1));
 
     expect(result).toBe(true);
   });
@@ -43,9 +42,7 @@ describe('VerifyActiveSessionHandler', () => {
   it('should return false when active session does not exist', async () => {
     authRepository.findActiveDeviceSession.mockResolvedValue(null);
 
-    const result = await handler.execute(
-      new VerifyActiveSessionQuery(10, 1),
-    );
+    const result = await handler.execute(new VerifyActiveSessionQuery(10, 1));
 
     expect(result).toBe(false);
   });
@@ -53,12 +50,8 @@ describe('VerifyActiveSessionHandler', () => {
   it('should call repository with correct sessionId and userId', async () => {
     await handler.execute(new VerifyActiveSessionQuery(10, 1));
 
-    expect(authRepository.findActiveDeviceSession).toHaveBeenCalledWith(
-      1,
-      10,
-    );
+    expect(authRepository.findActiveDeviceSession).toHaveBeenCalledWith(1, 10);
   });
-
 
   it('should propagate repository errors', async () => {
     authRepository.findActiveDeviceSession.mockRejectedValue(

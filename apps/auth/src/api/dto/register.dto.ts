@@ -1,4 +1,3 @@
-
 import {
   IsEmail,
   IsNotEmpty,
@@ -26,9 +25,12 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   @MaxLength(20)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/, {
-    message: 'Password must contain uppercase, lowercase letters and a digit',
-  })
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/,
+    {
+      message: 'Password must contain uppercase, lowercase letters and a digit',
+    },
+  )
   password: string;
 
   @IsString()

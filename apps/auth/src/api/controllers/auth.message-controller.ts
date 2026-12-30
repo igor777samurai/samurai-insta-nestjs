@@ -6,37 +6,39 @@ import { RegisterDto } from '../dto/register.dto';
 import { LoginDto } from '../dto/login.dto';
 
 import { JwtTokenService } from '../../infrastructure/security/jwt-token.service';
-import {GetCountriesQuery} from "../../application/queries/get-countries/get-countries.handler";
-import {GetCitiesByCountryQuery} from "../../application/queries/get-cities-by-country/get-cities-by-country.handler";
-import {GetPublicProfileQuery} from "../../application/queries/get-public-profile/get-public-profile.handler";
-import {GetMyProfileQuery} from "../../application/queries/get-my-profile/get-my-profile.handler";
-import {UpdateProfileCommand, type UpdateProfilePayload} from "../../application/commands/update-profile/update-profile.handler";
-import {UpdateAvatarCommand} from "../../application/commands/update-avatar/update-avatar.handler";
-import {DeleteAvatarCommand} from "../../application/commands/delete-avatar/delete-avatar.handler";
+import { GetCountriesQuery } from '../../application/queries/get-countries/get-countries.handler';
+import { GetCitiesByCountryQuery } from '../../application/queries/get-cities-by-country/get-cities-by-country.handler';
+import { GetPublicProfileQuery } from '../../application/queries/get-public-profile/get-public-profile.handler';
+import { GetMyProfileQuery } from '../../application/queries/get-my-profile/get-my-profile.handler';
+import {
+  UpdateProfileCommand,
+  type UpdateProfilePayload,
+} from '../../application/commands/update-profile/update-profile.handler';
+import { UpdateAvatarCommand } from '../../application/commands/update-avatar/update-avatar.handler';
+import { DeleteAvatarCommand } from '../../application/commands/delete-avatar/delete-avatar.handler';
 import { LoginCommand } from '../../application/commands/login/login.handler';
 import { LogoutCommand } from '../../application/commands/logout/logout.handler';
 import { ForgotPasswordCommand } from '../../application/commands/forgot-password/forgot-password.handler';
 import { DeleteAccountCommand } from '../../application/commands/delete-account/delete-account.handler';
 import { RegisterUserCommand } from '../../application/commands/register-user/register-user.handler';
-import {
-  VerifyActiveSessionQuery
-} from '../../application/queries/verify-active-session/verify-active-session.handler';
+import { VerifyActiveSessionQuery } from '../../application/queries/verify-active-session/verify-active-session.handler';
 import { GetMeQuery } from '../../application/queries/get-me/get-me.handler';
 import { GetUserDevicesQuery } from '../../application/queries/get-user-devices/get-user-devices.handler';
 import { RevokeDeviceSessionCommand } from '../../application/commands/revoke-device/revoke-device-session.handler';
-import {
-  RevokeOtherDeviceSessionsCommand
-} from '../../application/commands/revoke-other-device/revoke-other-device-sessions.handler';
+import { RevokeOtherDeviceSessionsCommand } from '../../application/commands/revoke-other-device/revoke-other-device-sessions.handler';
 import { VerifyEmailCommand } from '../../application/commands/verify-email/verify-email.handler';
 import { ResetPasswordCommand } from '../../application/commands/reset-password/reset-password.handler';
 import { OAuthLoginCommand } from '../../application/commands/oauth-login/oauth-login.handler';
 import { GetUsersCountQuery } from '../../application/queries/get-users-count/get-users-count.handler';
 import { GetUserIdByEmailQuery } from '../../application/queries/get-user-id-by-email/get-user-id-by-email.handler';
 
-
 @Controller()
 export class AuthMessageController {
-  constructor(private readonly commandBus: CommandBus, private readonly queryBus: QueryBus,  private readonly jwtTokenService: JwtTokenService) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+    private readonly jwtTokenService: JwtTokenService,
+  ) {}
 
   @MessagePattern({ cmd: 'auth.ping' })
   ping() {
@@ -81,15 +83,11 @@ export class AuthMessageController {
 
   @MessagePattern({ cmd: 'auth.logout' })
   logout(@Payload() data: { refreshToken: string }) {
-    return this.commandBus.execute(
-      new LogoutCommand(data.refreshToken),
-    );
+    return this.commandBus.execute(new LogoutCommand(data.refreshToken));
   }
 
   @MessagePattern({ cmd: 'auth.verify-access-token' })
-  async verifyAccessToken(
-    @Payload() data: { accessToken: string },
-  ) {
+  async verifyAccessToken(@Payload() data: { accessToken: string }) {
     const payload = await this.jwtTokenService.verifyAccessToken(
       data.accessToken,
     );
@@ -110,16 +108,12 @@ export class AuthMessageController {
 
   @MessagePattern({ cmd: 'auth.me' })
   async getMe(@Payload() data: { userId: number }) {
-    return this.queryBus.execute(
-      new GetMeQuery(data.userId),
-    );
+    return this.queryBus.execute(new GetMeQuery(data.userId));
   }
 
   @MessagePattern({ cmd: 'auth.get-devices' })
   async getDevices(@Payload() data: { userId: number }) {
-    return this.queryBus.execute(
-      new GetUserDevicesQuery(data.userId),
-    );
+    return this.queryBus.execute(new GetUserDevicesQuery(data.userId));
   }
 
   @MessagePattern({ cmd: 'auth.revoke-device-session' })
@@ -133,24 +127,16 @@ export class AuthMessageController {
 
   @MessagePattern({ cmd: 'auth.revoke-other-device-sessions' })
   async revokeOtherDeviceSessions(
-    @Payload() data: {
-      userId: number;
-      currentDeviceId: number;
-    },
+    @Payload() data: { userId: number; currentDeviceId: number },
   ) {
     return this.commandBus.execute(
-      new RevokeOtherDeviceSessionsCommand(
-        data.userId,
-        data.currentDeviceId,
-      ),
+      new RevokeOtherDeviceSessionsCommand(data.userId, data.currentDeviceId),
     );
   }
 
   @MessagePattern({ cmd: 'auth.verify-email' })
   async verifyEmail(@Payload() data: { token: string }) {
-    return this.commandBus.execute(
-      new VerifyEmailCommand(data.token),
-    );
+    return this.commandBus.execute(new VerifyEmailCommand(data.token));
   }
 
   @MessagePattern({ cmd: 'auth.forgot-password' })
@@ -168,12 +154,7 @@ export class AuthMessageController {
   }
 
   @MessagePattern({ cmd: 'auth.reset-password' })
-  async resetPassword(
-    @Payload() data: {
-      token: string;
-      newPassword: string;
-    },
-  ) {
+  async resetPassword(@Payload() data: { token: string; newPassword: string }) {
     await this.commandBus.execute(
       new ResetPasswordCommand(data.token, data.newPassword),
     );
@@ -229,7 +210,7 @@ export class AuthMessageController {
   @MessagePattern({ cmd: 'auth.get-cities-by-country' })
   getCitiesByCountry(@Payload() data: { countryId: number; search?: string }) {
     return this.queryBus.execute(
-        new GetCitiesByCountryQuery(data.countryId, data.search),
+      new GetCitiesByCountryQuery(data.countryId, data.search),
     );
   }
 
@@ -250,11 +231,15 @@ export class AuthMessageController {
 
   @MessagePattern({ cmd: 'auth.update-avatar' })
   updateAvatar(
-      @Payload()
-      data: { userId: number; avatarUrl: string; avatarFileKey: string },
+    @Payload()
+    data: {
+      userId: number;
+      avatarUrl: string;
+      avatarFileKey: string;
+    },
   ) {
     return this.commandBus.execute(
-        new UpdateAvatarCommand(data.userId, data.avatarUrl, data.avatarFileKey),
+      new UpdateAvatarCommand(data.userId, data.avatarUrl, data.avatarFileKey),
     );
   }
 
@@ -262,5 +247,4 @@ export class AuthMessageController {
   deleteAvatar(@Payload() data: { userId: number }) {
     return this.commandBus.execute(new DeleteAvatarCommand(data.userId));
   }
-
 }

@@ -36,9 +36,10 @@ describe('RevokeOtherDeviceSessionsHandler', () => {
       new RevokeOtherDeviceSessionsCommand(userId, currentDeviceId),
     );
 
-    expect(
-      sessionRepository.revokeOtherDeviceSessions,
-    ).toHaveBeenCalledWith(userId, currentDeviceId);
+    expect(sessionRepository.revokeOtherDeviceSessions).toHaveBeenCalledWith(
+      userId,
+      currentDeviceId,
+    );
   });
 
   it('should return repository result', async () => {
@@ -61,9 +62,7 @@ describe('RevokeOtherDeviceSessionsHandler', () => {
     );
 
     await expect(
-      handler.execute(
-        new RevokeOtherDeviceSessionsCommand(1, 10),
-      ),
+      handler.execute(new RevokeOtherDeviceSessionsCommand(1, 10)),
     ).rejects.toThrow('Database error');
   });
 });

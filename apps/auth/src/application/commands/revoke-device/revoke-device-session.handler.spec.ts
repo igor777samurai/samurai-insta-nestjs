@@ -32,25 +32,20 @@ describe('RevokeDeviceSessionHandler', () => {
     const deviceId = 10;
     const userId = 1;
 
-    await handler.execute(
-      new RevokeDeviceSessionCommand(deviceId, userId),
-    );
+    await handler.execute(new RevokeDeviceSessionCommand(deviceId, userId));
 
-    expect(
-      sessionRepository.revokeDeviceSession,
-    ).toHaveBeenCalledWith(deviceId, userId);
+    expect(sessionRepository.revokeDeviceSession).toHaveBeenCalledWith(
+      deviceId,
+      userId,
+    );
   });
 
   it('should return repository result', async () => {
     const repositoryResult = { success: true };
 
-    sessionRepository.revokeDeviceSession.mockResolvedValue(
-      repositoryResult,
-    );
+    sessionRepository.revokeDeviceSession.mockResolvedValue(repositoryResult);
 
-    const result = await handler.execute(
-      new RevokeDeviceSessionCommand(10, 1),
-    );
+    const result = await handler.execute(new RevokeDeviceSessionCommand(10, 1));
 
     expect(result).toBe(repositoryResult);
   });
@@ -61,9 +56,7 @@ describe('RevokeDeviceSessionHandler', () => {
     );
 
     await expect(
-      handler.execute(
-        new RevokeDeviceSessionCommand(10, 1),
-      ),
+      handler.execute(new RevokeDeviceSessionCommand(10, 1)),
     ).rejects.toThrow('Database error');
   });
 });

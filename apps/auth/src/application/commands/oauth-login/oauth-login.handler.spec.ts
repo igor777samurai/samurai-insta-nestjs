@@ -1,8 +1,5 @@
 import { RpcException } from '@nestjs/microservices';
-import {
-  OAuthLoginCommand,
-  OAuthLoginHandler,
-} from './oauth-login.handler';
+import { OAuthLoginCommand, OAuthLoginHandler } from './oauth-login.handler';
 
 import type { PrismaOAuthRepository } from '../../../infrastructure/persistence/repositories/prisma-oauth.repository';
 import type { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
@@ -223,9 +220,7 @@ describe('OAuthLoginHandler', () => {
   });
 
   it('should return user information and generated tokens', async () => {
-    const result = await handler.execute(
-      new OAuthLoginCommand(commandData),
-    );
+    const result = await handler.execute(new OAuthLoginCommand(commandData));
 
     expect(result).toEqual({
       user: {

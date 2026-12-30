@@ -75,7 +75,6 @@ export class PostEntity {
     return new PostEntity(props);
   }
 
-
   public updateDescription(
     requesterId: number,
     newDescription?: string | null,
@@ -89,7 +88,6 @@ export class PostEntity {
       PostEntity.validateAndNormalizeDescription(newDescription);
     this._updatedAt = new Date();
   }
-
 
   public ensureCanBeDeletedBy(requesterId: number): void {
     this.ensureIsOwner(

@@ -1,7 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import {
-  PrismaSessionQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 
 export class VerifyActiveSessionQuery {
   constructor(
@@ -11,9 +9,7 @@ export class VerifyActiveSessionQuery {
 }
 
 @QueryHandler(VerifyActiveSessionQuery)
-export class VerifyActiveSessionHandler
-  implements IQueryHandler<VerifyActiveSessionQuery>
-{
+export class VerifyActiveSessionHandler implements IQueryHandler<VerifyActiveSessionQuery> {
   constructor(
     private readonly sessionQueryRepository: PrismaSessionQueryRepository,
   ) {}

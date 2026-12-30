@@ -1,15 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { UnauthorizedException } from '@nestjs/common';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
-import {
-  PrismaSessionQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
+import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
 import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 
 export class LogoutCommand {
-  constructor(
-    public readonly refreshToken: string,
-  ) {}
+  constructor(public readonly refreshToken: string) {}
 }
 
 @CommandHandler(LogoutCommand)
@@ -21,30 +17,29 @@ export class LogoutHandler implements ICommandHandler<LogoutCommand> {
   ) {}
 
   async execute(command: LogoutCommand) {
-      const { refreshToken } = command;
+    const { refreshToken } = command;
 
-      if (!refreshToken) {
-        throw new UnauthorizedException('Refresh token is required');
-      }
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token is required');
+    }
 
-      const tokenHash = this.tokenHashService.hash(refreshToken);
+    const tokenHash = this.tokenHashService.hash(refreshToken);
 
-      const storedToken =
-        await this.sessionQueryRepository.findRefreshTokenByHash(tokenHash);
+    const storedToken =
+      await this.sessionQueryRepository.findRefreshTokenByHash(tokenHash);
 
+    if (
+      !storedToken ||
+      storedToken.revokedAt ||
+      storedToken.expiresAt <= new Date()
+    ) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
 
-      if (
-        !storedToken ||
-        storedToken.revokedAt ||
-        storedToken.expiresAt <= new Date()
-      ) {
-        throw new UnauthorizedException('Invalid refresh token');
-      }
+    await this.sessionRepository.revokeRefreshTokenByHash(tokenHash);
 
-      await this.sessionRepository.revokeRefreshTokenByHash(tokenHash);
-
-      return {
-        message: 'Successfully logged out',
-      };
+    return {
+      message: 'Successfully logged out',
+    };
   }
 }

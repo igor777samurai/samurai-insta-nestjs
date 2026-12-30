@@ -3,9 +3,7 @@ import { JwtTokenService } from '../../../infrastructure/security/jwt-token.serv
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { RpcException } from '@nestjs/microservices';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 
 export interface LoginData {

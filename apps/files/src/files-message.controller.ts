@@ -1,6 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices'; //  НЕ ЗАБЫТЬ ДОБАВИТЬ Payload, RpcException
-import {FileStorageAdapter} from "./application/ports/file-storage.adapter";
+import { FileStorageAdapter } from './application/ports/file-storage.adapter';
 
 export interface UploadFileMessageDto {
   bufferBase64: string;

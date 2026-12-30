@@ -1,6 +1,4 @@
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
 jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
@@ -58,9 +56,9 @@ describe('GetMeHandler', () => {
   it('should throw RpcException when user is not found', async () => {
     authRepository.findById.mockResolvedValue(null);
 
-    await expect(
-      handler.execute(new GetMeQuery(user.id)),
-    ).rejects.toThrow(RpcException);
+    await expect(handler.execute(new GetMeQuery(user.id))).rejects.toThrow(
+      RpcException,
+    );
   });
 
   it('should call repository with correct userId', async () => {
@@ -77,12 +75,10 @@ describe('GetMeHandler', () => {
   });
 
   it('should propagate repository errors', async () => {
-    authRepository.findById.mockRejectedValue(
-      new Error('Database error'),
-    );
+    authRepository.findById.mockRejectedValue(new Error('Database error'));
 
-    await expect(
-      handler.execute(new GetMeQuery(user.id)),
-    ).rejects.toThrow('Database error');
+    await expect(handler.execute(new GetMeQuery(user.id))).rejects.toThrow(
+      'Database error',
+    );
   });
 });

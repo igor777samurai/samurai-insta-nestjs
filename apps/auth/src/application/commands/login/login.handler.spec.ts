@@ -1,20 +1,22 @@
-import {
-  PrismaUserQueryRepository,
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
-jest.mock('../../../infrastructure/persistence/query-repositories/prisma-user.query-repository', () => ({
-  PrismaUserQueryRepository: class PrismaUserQueryRepository {},
-}));
+jest.mock(
+  '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository',
+  () => ({
+    PrismaUserQueryRepository: class PrismaUserQueryRepository {},
+  }),
+);
 
-jest.mock('../../../infrastructure/persistence/repositories/prisma-session.repository', () => ({
-  PrismaSessionRepository: class PrismaSessionRepository {},
-}));
+jest.mock(
+  '../../../infrastructure/persistence/repositories/prisma-session.repository',
+  () => ({
+    PrismaSessionRepository: class PrismaSessionRepository {},
+  }),
+);
 
 import { RpcException } from '@nestjs/microservices';
 import { LoginCommand, LoginHandler } from './login.handler';
-import {
-  PrismaSessionRepository,
-} from '../../../infrastructure/persistence/repositories/prisma-session.repository';
+import { PrismaSessionRepository } from '../../../infrastructure/persistence/repositories/prisma-session.repository';
 import { JwtTokenService } from '../../../infrastructure/security/jwt-token.service';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';

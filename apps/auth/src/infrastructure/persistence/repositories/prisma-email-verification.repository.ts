@@ -9,9 +9,7 @@ import {
 export class PrismaEmailVerificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createEmailVerificationToken(
-    data: CreateEmailVerificationTokenData,
-  ) {
+  async createEmailVerificationToken(data: CreateEmailVerificationTokenData) {
     return this.prisma.emailVerificationToken.create({ data });
   }
 

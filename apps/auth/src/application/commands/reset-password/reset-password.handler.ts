@@ -1,12 +1,8 @@
-import {
-  BadRequestException,
-} from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { TokenHashService } from '../../../infrastructure/security/token-hash.service';
 import { PasswordHashService } from '../../../infrastructure/security/password-hash.service';
-import {
-  PrismaPasswordResetRepository
-} from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
+import { PrismaPasswordResetRepository } from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
 
 export class ResetPasswordCommand {
   constructor(
@@ -16,9 +12,7 @@ export class ResetPasswordCommand {
 }
 
 @CommandHandler(ResetPasswordCommand)
-export class ResetPasswordHandler
-  implements ICommandHandler<ResetPasswordCommand>
-{
+export class ResetPasswordHandler implements ICommandHandler<ResetPasswordCommand> {
   constructor(
     private readonly passwordResetRepository: PrismaPasswordResetRepository,
     private readonly tokenHashService: TokenHashService,

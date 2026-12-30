@@ -3,25 +3,25 @@ import { RpcException } from '@nestjs/microservices';
 import { PrismaUserRepository } from '../../../infrastructure/persistence/repositories/prisma-user.repository';
 
 export class DeleteAccountCommand {
-    constructor(public readonly userId: number) {}
+  constructor(public readonly userId: number) {}
 }
 
 @CommandHandler(DeleteAccountCommand)
-export class DeleteAccountHandler
-    implements ICommandHandler<DeleteAccountCommand>
-{
-    constructor( private readonly userRepository: PrismaUserRepository,) {}
+export class DeleteAccountHandler implements ICommandHandler<DeleteAccountCommand> {
+  constructor(private readonly userRepository: PrismaUserRepository) {}
 
-    async execute(command: DeleteAccountCommand): Promise<{ deleted: boolean; avatarFileKey: string | null }> {
-        const result = await this.userRepository.deleteUserById(command.userId);
+  async execute(
+    command: DeleteAccountCommand,
+  ): Promise<{ deleted: boolean; avatarFileKey: string | null }> {
+    const result = await this.userRepository.deleteUserById(command.userId);
 
-        if (!result.deleted) {
-            throw new RpcException({
-                statusCode: 404,
-                message: 'User not found',
-            });
-        }
-
-        return result;
+    if (!result.deleted) {
+      throw new RpcException({
+        statusCode: 404,
+        message: 'User not found',
+      });
     }
+
+    return result;
+  }
 }

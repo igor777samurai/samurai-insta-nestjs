@@ -3,7 +3,10 @@ jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
 }));
 
 import { PrismaSessionQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-session.query-repository';
-import { GetUserDevicesHandler, GetUserDevicesQuery } from './get-user-devices.handler';
+import {
+  GetUserDevicesHandler,
+  GetUserDevicesQuery,
+} from './get-user-devices.handler';
 
 describe('GetUserDevicesHandler', () => {
   let handler: GetUserDevicesHandler;
@@ -66,8 +69,8 @@ describe('GetUserDevicesHandler', () => {
       new Error('Database error'),
     );
 
-    await expect(
-      handler.execute(new GetUserDevicesQuery(1)),
-    ).rejects.toThrow('Database error');
+    await expect(handler.execute(new GetUserDevicesQuery(1))).rejects.toThrow(
+      'Database error',
+    );
   });
 });

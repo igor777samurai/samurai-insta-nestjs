@@ -16,7 +16,6 @@ const PHOTO_VALIDATION_ERROR =
 export function hasValidImageMagicBytes(buffer: Buffer): boolean {
   if (!buffer || buffer.length < 4) return false;
 
-
   const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
 
   const isPng =

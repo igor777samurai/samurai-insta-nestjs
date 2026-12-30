@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import {
   PaginatedPostsResult,
   PostsRepository,
-  PostViewDto, PublicPostViewDto,
+  PostViewDto,
+  PublicPostViewDto,
 } from '../application/ports/posts.repository';
 import { PostEntity } from '../domain/entity/post.entity';
 import { PrismaService } from '../../../../core/prisma.service';
@@ -151,7 +152,7 @@ export class PrismaPostsRepository extends PostsRepository {
           },
         },
       },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],// не знаю с одной стороны есть сортировка по индесу createdAt, а если в одну мс создадут то что ? по id ставить
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], // не знаю с одной стороны есть сортировка по индесу createdAt, а если в одну мс создадут то что ? по id ставить
       take: limit,
     });
 
@@ -195,7 +196,7 @@ export class PrismaPostsRepository extends PostsRepository {
 
   // Это для чистки базы
   async deleteAllByAuthorId(
-      authorId: number,
+    authorId: number,
   ): Promise<{ deletedCount: number; fileKeys: string[] }> {
     return this.prisma.$transaction(async (tx) => {
       const images = await tx.postImage.findMany({

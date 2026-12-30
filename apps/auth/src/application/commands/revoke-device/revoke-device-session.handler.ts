@@ -9,12 +9,8 @@ export class RevokeDeviceSessionCommand {
 }
 
 @CommandHandler(RevokeDeviceSessionCommand)
-export class RevokeDeviceSessionHandler
-  implements ICommandHandler<RevokeDeviceSessionCommand>
-{
-  constructor(
-    private readonly sessionRepository: PrismaSessionRepository,
-  ) {}
+export class RevokeDeviceSessionHandler implements ICommandHandler<RevokeDeviceSessionCommand> {
+  constructor(private readonly sessionRepository: PrismaSessionRepository) {}
 
   async execute(command: RevokeDeviceSessionCommand) {
     return this.sessionRepository.revokeDeviceSession(

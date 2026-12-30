@@ -3,12 +3,8 @@ import { PasswordResetService } from '../../../infrastructure/security/password-
 import { NodemailerService } from '../../../infrastructure/email/nodemailer.service';
 import { RecaptchaService } from '../../../infrastructure/security/recaptcha.service';
 import { RpcException } from '@nestjs/microservices';
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
-import {
-  PrismaPasswordResetRepository
-} from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaPasswordResetRepository } from '../../../infrastructure/persistence/repositories/prisma-password-reset.repository';
 
 export class ForgotPasswordCommand {
   constructor(
@@ -18,9 +14,7 @@ export class ForgotPasswordCommand {
 }
 
 @CommandHandler(ForgotPasswordCommand)
-export class ForgotPasswordHandler
-  implements ICommandHandler<ForgotPasswordCommand>
-{
+export class ForgotPasswordHandler implements ICommandHandler<ForgotPasswordCommand> {
   constructor(
     private readonly userQueryRepository: PrismaUserQueryRepository,
     private readonly passwordResetRepository: PrismaPasswordResetRepository,
@@ -30,10 +24,9 @@ export class ForgotPasswordHandler
   ) {}
 
   async execute(command: ForgotPasswordCommand): Promise<void> {
-    const isRecaptchaValid =
-      await this.recaptchaService.verifyForgotPassword(
-        command.recaptchaToken,
-      );
+    const isRecaptchaValid = await this.recaptchaService.verifyForgotPassword(
+      command.recaptchaToken,
+    );
 
     if (!isRecaptchaValid) {
       throw new RpcException({
@@ -49,17 +42,13 @@ export class ForgotPasswordHandler
       return;
     }
 
-    const { token, tokenData } =
-      this.passwordResetService.createTokenData();
+    const { token, tokenData } = this.passwordResetService.createTokenData();
 
     await this.passwordResetRepository.createPasswordResetToken({
       ...tokenData,
       userId: user.id,
     });
 
-    await this.nodemailerService.sendPasswordResetEmail(
-      user.email,
-      token,
-    );
+    await this.nodemailerService.sendPasswordResetEmail(user.email, token);
   }
 }

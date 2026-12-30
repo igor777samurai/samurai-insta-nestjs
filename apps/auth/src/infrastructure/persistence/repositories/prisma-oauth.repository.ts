@@ -49,9 +49,7 @@ export class PrismaOAuthRepository {
         });
       } catch (error) {
         const isUniqueConflict =
-          error instanceof Error &&
-          'code' in error &&
-          error.code === 'P2002';
+          error instanceof Error && 'code' in error && error.code === 'P2002';
 
         if (!isUniqueConflict || attempt === 4) {
           throw error;

@@ -1,13 +1,9 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
-import {
-  PrismaUserQueryRepository
-} from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
+import { PrismaUserQueryRepository } from '../../../infrastructure/persistence/query-repositories/prisma-user.query-repository';
 
 export class GetMeQuery {
-  constructor(
-    public readonly userId: number,
-  ) {}
+  constructor(public readonly userId: number) {}
 }
 
 @QueryHandler(GetMeQuery)

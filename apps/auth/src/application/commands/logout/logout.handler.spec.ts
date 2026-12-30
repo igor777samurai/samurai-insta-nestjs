@@ -78,18 +78,18 @@ describe('LogoutHandler', () => {
     });
 
     expect(tokenHashService.hash).toHaveBeenCalledWith(refreshToken);
-    expect(
-      sessionQueryRepository.findRefreshTokenByHash,
-    ).toHaveBeenCalledWith(tokenHash);
-    expect(
-      sessionRepository.revokeRefreshTokenByHash,
-    ).toHaveBeenCalledWith(tokenHash);
+    expect(sessionQueryRepository.findRefreshTokenByHash).toHaveBeenCalledWith(
+      tokenHash,
+    );
+    expect(sessionRepository.revokeRefreshTokenByHash).toHaveBeenCalledWith(
+      tokenHash,
+    );
   });
 
   it('should reject an empty refresh token', async () => {
-    await expect(
-      handler.execute(new LogoutCommand('')),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(handler.execute(new LogoutCommand(''))).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(
       sessionQueryRepository.findRefreshTokenByHash,
@@ -103,9 +103,7 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(
-      sessionRepository.revokeRefreshTokenByHash,
-    ).not.toHaveBeenCalled();
+    expect(sessionRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
   });
 
   it('should reject an already revoked token', async () => {
@@ -119,9 +117,7 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(
-      sessionRepository.revokeRefreshTokenByHash,
-    ).not.toHaveBeenCalled();
+    expect(sessionRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
   });
 
   it('should reject an expired token', async () => {
@@ -135,8 +131,6 @@ describe('LogoutHandler', () => {
       handler.execute(new LogoutCommand(refreshToken)),
     ).rejects.toThrow(UnauthorizedException);
 
-    expect(
-      sessionRepository.revokeRefreshTokenByHash,
-    ).not.toHaveBeenCalled();
+    expect(sessionRepository.revokeRefreshTokenByHash).not.toHaveBeenCalled();
   });
 });

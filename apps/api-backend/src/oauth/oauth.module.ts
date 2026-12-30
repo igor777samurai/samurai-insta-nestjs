@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { OAuthCodeService } from './oauth-code.service';
 import { redisProvider } from '../config/redis.provider';
@@ -8,12 +7,7 @@ import { GithubStrategy } from './strategies/github.strategy';
 
 @Module({
   imports: [PassportModule],
-  providers: [
-    redisProvider,
-    OAuthCodeService,
-    GoogleStrategy,
-    GithubStrategy,
-  ],
+  providers: [redisProvider, OAuthCodeService, GoogleStrategy, GithubStrategy],
   exports: [OAuthCodeService],
 })
 export class OAuthModule {}

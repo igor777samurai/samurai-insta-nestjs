@@ -40,10 +40,7 @@ export class PrismaSessionRepository {
     });
   }
 
-  async revokeOtherDeviceSessions(
-    userId: number,
-    currentDeviceId: number,
-  ) {
+  async revokeOtherDeviceSessions(userId: number, currentDeviceId: number) {
     return this.prisma.refreshToken.updateMany({
       where: {
         userId,

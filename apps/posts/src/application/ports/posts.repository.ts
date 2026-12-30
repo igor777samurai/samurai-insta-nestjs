@@ -1,4 +1,3 @@
-
 import { PostEntity } from '../../domain/entity/post.entity';
 
 export interface PostViewDto {
