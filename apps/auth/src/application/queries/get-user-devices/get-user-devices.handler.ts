@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 
 import { GetUserDevicesQuery } from './get-user-devices.query';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 @QueryHandler(GetUserDevicesQuery)
 export class GetUserDevicesHandler

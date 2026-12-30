@@ -1,11 +1,11 @@
 
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { GetUserDevicesHandler } from './get-user-devices.handler';
 import { GetUserDevicesQuery } from './get-user-devices.query';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 describe('GetUserDevicesHandler', () => {
   let handler: GetUserDevicesHandler;

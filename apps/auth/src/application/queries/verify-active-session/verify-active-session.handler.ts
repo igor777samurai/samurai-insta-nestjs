@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 
 import { VerifyActiveSessionQuery } from './verify-active-session.query';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 @QueryHandler(VerifyActiveSessionQuery)
 export class VerifyActiveSessionHandler

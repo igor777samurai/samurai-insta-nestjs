@@ -1,7 +1,7 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { RpcException } from '@nestjs/microservices';
 import { GetUserIdByEmailQuery } from './get-user-id-by-email.query';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 @QueryHandler(GetUserIdByEmailQuery)
 export class GetUserIdByEmailHandler

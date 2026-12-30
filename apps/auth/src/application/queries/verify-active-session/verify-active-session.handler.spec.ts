@@ -1,11 +1,11 @@
 
-jest.mock('../../infrastructure/prisma-auth.repository', () => ({
+jest.mock('../../../infrastructure/prisma-auth.repository', () => ({
   PrismaAuthRepository: class PrismaAuthRepository {},
 }));
 
 import { VerifyActiveSessionHandler } from './verify-active-session.handler';
 import { VerifyActiveSessionQuery } from './verify-active-session.query';
-import { PrismaAuthRepository } from '../../infrastructure/prisma-auth.repository';
+import { PrismaAuthRepository } from '../../../infrastructure/prisma-auth.repository';
 
 describe('VerifyActiveSessionHandler', () => {
   let handler: VerifyActiveSessionHandler;
