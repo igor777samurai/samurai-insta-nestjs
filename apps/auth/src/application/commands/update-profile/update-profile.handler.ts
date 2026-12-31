@@ -47,6 +47,7 @@ export class UpdateProfileHandler implements ICommandHandler<UpdateProfileComman
       });
     }
 
+    // Aggregate DDD or @Decarator
     const normalizedUsername = username.trim();
     const normalizedFirstName = firstName.trim();
     const normalizedLastName = lastName.trim();
