@@ -4,7 +4,6 @@ import { AuthModule } from './auth.module';
 import { NodemailerService } from './infrastructure/email/nodemailer.service';
 
 async function bootstrap() {
-
   const port = Number(process.env.PORT) || 4467;
 
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
@@ -35,8 +34,12 @@ async function bootstrap() {
   console.log(`TEST_ENV: ${process.env.TEST_ENV}`);
   console.log(`AUTH_SERVICE_HOST: ${process.env.AUTH_SERVICE_HOST}`);
   console.log(`AUTH_SERVICE_PORT: ${process.env.AUTH_SERVICE_PORT}`);
-  console.log(`JWT_ACCESS_SECRET: ${maskSecret(process.env.JWT_ACCESS_SECRET)}`);
-  console.log(`JWT_REFRESH_SECRET: ${maskSecret(process.env.JWT_REFRESH_SECRET)}`);
+  console.log(
+    `JWT_ACCESS_SECRET: ${maskSecret(process.env.JWT_ACCESS_SECRET)}`,
+  );
+  console.log(
+    `JWT_REFRESH_SECRET: ${maskSecret(process.env.JWT_REFRESH_SECRET)}`,
+  );
   console.log(`SMTP_HOST: ${process.env.SMTP_HOST}`);
   console.log(`SMTP_PORT: ${process.env.SMTP_PORT}`);
   console.log(`SMTP_USER: ${process.env.SMTP_USER}`);

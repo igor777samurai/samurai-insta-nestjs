@@ -98,9 +98,7 @@ export class PrismaAuthRepository {
     });
   }
 
-  async createEmailVerificationToken(
-    data: CreateEmailVerificationTokenData,
-  ) {
+  async createEmailVerificationToken(data: CreateEmailVerificationTokenData) {
     return this.prisma.emailVerificationToken.create({
       data,
     });
@@ -167,9 +165,8 @@ export class PrismaAuthRepository {
     });
   }
 
-
   async deleteUserById(
-      userId: number,
+    userId: number,
   ): Promise<{ deleted: boolean; avatarFileKey: string | null }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -205,11 +202,7 @@ export class PrismaAuthRepository {
         where: { tokenHash },
       });
 
-      if (
-        !token ||
-        token.usedAt ||
-        token.expiresAt <= new Date()
-      ) {
+      if (!token || token.usedAt || token.expiresAt <= new Date()) {
         return false;
       }
 
@@ -328,10 +321,7 @@ export class PrismaAuthRepository {
     });
   }
 
-  async revokeOtherDeviceSessions(
-    userId: number,
-    currentDeviceId: number,
-  ) {
+  async revokeOtherDeviceSessions(userId: number, currentDeviceId: number) {
     return this.prisma.refreshToken.updateMany({
       where: {
         userId,
@@ -415,9 +405,7 @@ export class PrismaAuthRepository {
         });
       } catch (error) {
         const isUniqueConflict =
-          error instanceof Error &&
-          'code' in error &&
-          error.code === 'P2002';
+          error instanceof Error && 'code' in error && error.code === 'P2002';
 
         if (!isUniqueConflict || attempt === 4) {
           throw error;
@@ -446,13 +434,13 @@ export class PrismaAuthRepository {
     const trimmed = search?.trim();
     return this.prisma.country.findMany({
       where: trimmed
-          ? {
+        ? {
             name: {
               contains: trimmed,
               mode: 'insensitive',
             },
           }
-          : undefined,
+        : undefined,
       select: {
         id: true,
         name: true,
@@ -475,13 +463,13 @@ export class PrismaAuthRepository {
       where: {
         countryId,
         ...(trimmed
-            ? {
+          ? {
               name: {
                 contains: trimmed,
                 mode: 'insensitive',
               },
             }
-            : {}),
+          : {}),
       },
       select: {
         id: true,
@@ -521,17 +509,17 @@ export class PrismaAuthRepository {
   }
 
   async updateProfile(
-      userId: number,
-      data: {
-        username: string;
-        firstName: string;
-        lastName: string;
-        name: string;
-        dateOfBirth: Date | null;
-        countryId: number | null;
-        cityId: number | null;
-        bio: string | null;
-      },
+    userId: number,
+    data: {
+      username: string;
+      firstName: string;
+      lastName: string;
+      name: string;
+      dateOfBirth: Date | null;
+      countryId: number | null;
+      cityId: number | null;
+      bio: string | null;
+    },
   ) {
     return this.prisma.user.update({
       where: { id: userId },
@@ -555,8 +543,8 @@ export class PrismaAuthRepository {
   }
 
   async updateAvatar(
-      userId: number,
-      data: { avatarUrl: string | null; avatarFileKey: string | null },
+    userId: number,
+    data: { avatarUrl: string | null; avatarFileKey: string | null },
   ) {
     return this.prisma.user.update({
       where: { id: userId },

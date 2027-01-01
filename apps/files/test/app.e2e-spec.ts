@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { FilesModule } from './../src/files.module';
+import { FilesModule } from '../src/files.module';
 
 describe('FilesController (e2e)', () => {
   let app: INestApplication<App>;

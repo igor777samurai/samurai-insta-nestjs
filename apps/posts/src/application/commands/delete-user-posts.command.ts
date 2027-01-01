@@ -1,3 +1,3 @@
 export class DeleteUserPostsCommand {
-    constructor(public readonly authorId: number) {}
+  constructor(public readonly authorId: number) {}
 }

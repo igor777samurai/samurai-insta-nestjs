@@ -40,7 +40,9 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   @MaxLength(20)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/)
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/,
+  )
   password: string;
 
   @ApiProperty({

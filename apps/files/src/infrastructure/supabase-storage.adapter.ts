@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -19,11 +18,11 @@ export class SupabaseStorageAdapter extends FileStorageAdapter {
   constructor(private readonly configService: ConfigService) {
     super();
 
-    const supabaseUrl =
-      this.configService.getOrThrow<string>('SUPABASE_URL');
+    const supabaseUrl = this.configService.getOrThrow<string>('SUPABASE_URL');
 
-    const supabaseSecretKey =
-      this.configService.getOrThrow<string>('SUPABASE_SECRET_KEY');
+    const supabaseSecretKey = this.configService.getOrThrow<string>(
+      'SUPABASE_SECRET_KEY',
+    );
 
     this.bucket =
       this.configService.get<string>('SUPABASE_STORAGE_BUCKET') ||

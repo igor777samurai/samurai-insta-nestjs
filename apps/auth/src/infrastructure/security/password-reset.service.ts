@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 
@@ -6,9 +5,7 @@ import { TokenHashService } from './token-hash.service';
 
 @Injectable()
 export class PasswordResetService {
-  constructor(
-    private readonly tokenHashService: TokenHashService,
-  ) {}
+  constructor(private readonly tokenHashService: TokenHashService) {}
 
   createTokenData() {
     const token = randomBytes(32).toString('hex');

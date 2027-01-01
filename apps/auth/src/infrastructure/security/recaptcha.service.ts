@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
@@ -15,8 +14,9 @@ export class RecaptchaService {
   constructor(private readonly configService: ConfigService) {}
 
   async verifyForgotPassword(token: string): Promise<boolean> {
-    const secretKey =
-      this.configService.getOrThrow<string>('RECAPTCHA_SECRET_KEY');
+    const secretKey = this.configService.getOrThrow<string>(
+      'RECAPTCHA_SECRET_KEY',
+    );
 
     if (!token?.trim()) {
       return false;
@@ -42,8 +42,7 @@ export class RecaptchaService {
         return false;
       }
 
-      const result =
-        (await response.json()) as RecaptchaVerifyResponse;
+      const result = (await response.json()) as RecaptchaVerifyResponse;
 
       // TODO  add in env
       const allowedHostnames = [
@@ -54,12 +53,7 @@ export class RecaptchaService {
         'www.auralis-online.ru',
       ];
 
-      return (
-        result.success === true &&
-        result.action === 'password_reset' &&
-        (result.score ?? 0) >= 0.5 &&
-        allowedHostnames.includes(result.hostname ?? '')
-      );
+      return (result.success && result.action === 'password_reset' && (result.score ?? 0) >= 0.5 && allowedHostnames.includes(result.hostname ?? ''));
     } catch {
       return false;
     }

@@ -7,8 +7,11 @@ import {
 } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
-import {FileStorageAdapter, UploadedFileResult, UploadFileInput} from "../application/ports/file-storage.adapter";
-
+import {
+  FileStorageAdapter,
+  UploadedFileResult,
+  UploadFileInput,
+} from '../application/ports/file-storage.adapter';
 
 @Injectable()
 export class S3StorageAdapter extends FileStorageAdapter {

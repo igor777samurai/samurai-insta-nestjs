@@ -39,10 +39,13 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import {
-  CreatePostDto, GetPublicPostsQueryDto,
+  CreatePostDto,
+  GetPublicPostsQueryDto,
   GetUserPostsQueryDto,
   PaginatedPostsResponseDto,
-  PostResponseDto, PublicMainPageResponseDto, PublicPostResponseDto,
+  PostResponseDto,
+  PublicMainPageResponseDto,
+  PublicPostResponseDto,
   UpdatePostDto,
 } from '../dto/posts.dto';
 import {
@@ -80,7 +83,7 @@ export class PostsController {
   @ApiOperation({
     summary: 'Get public main page data',
     description:
-        'Public endpoint for main page SSG/ISR. Returns registered users count and 4 latest posts.',
+      'Public endpoint for main page SSG/ISR. Returns registered users count and 4 latest posts.',
   })
   @ApiOkResponse({
     description: 'Registered users count and latest public posts',
@@ -93,16 +96,16 @@ export class PostsController {
 
       const [usersResult, items] = await Promise.all([
         firstValueFrom(
-            this.authClient.send<{ totalUsers: number }>(
-                { cmd: 'auth.get-users-count' },
-                {},
-            ),
+          this.authClient.send<{ totalUsers: number }>(
+            { cmd: 'auth.get-users-count' },
+            {},
+          ),
         ),
         firstValueFrom(
-            this.postsClient.send<PublicPostResponseDto[]>(
-                { cmd: 'posts.get-public-posts' },
-                { limit },
-            ),
+          this.postsClient.send<PublicPostResponseDto[]>(
+            { cmd: 'posts.get-public-posts' },
+            { limit },
+          ),
         ),
       ]);
 
@@ -152,7 +155,7 @@ export class PostsController {
   @Get(':postId')
   @ApiOperation({ summary: 'Get single post by ID' })
   @ApiParam({ name: 'postId', type: Number, example: 1 })
-  @ApiOkResponse({ type: PublicPostResponseDto  })
+  @ApiOkResponse({ type: PublicPostResponseDto })
   @ApiNotFoundResponse({ description: 'Post not found' })
   async getPostById(@Param('postId', ParseIntPipe) postId: number) {
     try {

@@ -1,4 +1,3 @@
-
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
@@ -22,11 +21,7 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
     });
   }
 
-  async validate(
-    accessToken: string,
-    refreshToken: string,
-    profile: Profile,
-  ) {
+  async validate(accessToken: string, refreshToken: string, profile: Profile) {
     const response = await fetch('https://api.github.com/user/emails', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -37,16 +32,12 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
     });
 
     if (!response.ok) {
-      throw new UnauthorizedException(
-        'Failed to retrieve email from GitHub.',
-      );
+      throw new UnauthorizedException('Failed to retrieve email from GitHub.');
     }
 
     const emails = (await response.json()) as GitHubEmail[];
 
-    const primaryEmail = emails.find(
-      (item) => item.primary && item.verified,
-    );
+    const primaryEmail = emails.find((item) => item.primary && item.verified);
 
     if (!primaryEmail) {
       throw new UnauthorizedException(

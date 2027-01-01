@@ -31,12 +31,12 @@ import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 @Controller('database')
 export class DatabaseController {
   constructor(
-      @Inject('AUTH_SERVICE')
-      private readonly authClient: ClientProxy,
-      @Inject('POSTS_SERVICE')
-      private readonly postsClient: ClientProxy,
-      @Inject('FILE_SERVICE')
-      private readonly fileClient: ClientProxy,
+    @Inject('AUTH_SERVICE')
+    private readonly authClient: ClientProxy,
+    @Inject('POSTS_SERVICE')
+    private readonly postsClient: ClientProxy,
+    @Inject('FILE_SERVICE')
+    private readonly fileClient: ClientProxy,
   ) {}
 
   // Сценарий 1: удаление текущего аккаунта по Bearer-токену
@@ -47,7 +47,7 @@ export class DatabaseController {
   @ApiOperation({
     summary: 'Delete current authenticated user account',
     description:
-        'Deletes the authenticated user account along with their posts, storage files, devices and tokens.',
+      'Deletes the authenticated user account along with their posts, storage files, devices and tokens.',
   })
   @ApiNoContentResponse({
     description: 'Account successfully deleted.',
@@ -62,8 +62,8 @@ export class DatabaseController {
     description: 'Internal server error.',
   })
   async deleteMe(
-      @CurrentUserId() userId: number,
-      @Res({ passthrough: true }) response: ExpressResponse,
+    @CurrentUserId() userId: number,
+    @Res({ passthrough: true }) response: ExpressResponse,
   ) {
     await this.deleteUserAccountCascade(userId);
 
@@ -81,7 +81,7 @@ export class DatabaseController {
   @ApiOperation({
     summary: 'Delete account by email (for testing cleanup)',
     description:
-        'Deletes a specific user by email along with all their posts, storage files, devices and tokens.',
+      'Deletes a specific user by email along with all their posts, storage files, devices and tokens.',
   })
   @ApiNoContentResponse({
     description: 'Account successfully deleted.',
@@ -97,22 +97,22 @@ export class DatabaseController {
   })
   async deleteAccountByEmail(@Query() query: DeleteAccountByEmailDto) {
     const { userId } = await firstValueFrom(
-        this.authClient
-            .send<{ userId: number }>(
-                { cmd: 'auth.get-user-id-by-email' },
-                { email: query.email },
-            )
-            .pipe(
-                catchError((error) => {
-                  if (error?.statusCode === 404) {
-                    return throwError(
-                        () => new NotFoundException(error.message || 'User not found'),
-                    );
-                  }
+      this.authClient
+        .send<{ userId: number }>(
+          { cmd: 'auth.get-user-id-by-email' },
+          { email: query.email },
+        )
+        .pipe(
+          catchError((error) => {
+            if (error?.statusCode === 404) {
+              return throwError(
+                () => new NotFoundException(error.message || 'User not found'),
+              );
+            }
 
-                  return throwError(() => new InternalServerErrorException());
-                }),
-            ),
+            return throwError(() => new InternalServerErrorException());
+          }),
+        ),
     );
 
     await this.deleteUserAccountCascade(userId);
@@ -121,61 +121,62 @@ export class DatabaseController {
   private async deleteUserAccountCascade(userId: number): Promise<void> {
     // 1. Удаляем все посты пользователя (иначе БД не даст удалить User из-за onDelete: Restrict)
     const postsResult = await firstValueFrom(
-        this.postsClient
-            .send<{ deletedCount: number; fileKeys: string[] }>(
-                { cmd: 'posts.delete-user-posts' },
-                { authorId: userId },
-            )
-            .pipe(
-                catchError(() =>
-                    throwError(() => new InternalServerErrorException()),
-                ),
-            ),
+      this.postsClient
+        .send<{ deletedCount: number; fileKeys: string[] }>(
+          { cmd: 'posts.delete-user-posts' },
+          { authorId: userId },
+        )
+        .pipe(
+          catchError(() =>
+            throwError(() => new InternalServerErrorException()),
+          ),
+        ),
     );
 
     // 2. Чистим картинки постов из Supabase Storage
     if (postsResult.fileKeys?.length > 0) {
       await firstValueFrom(
-          this.fileClient.send(
-              { cmd: 'files.delete' },
-              { fileKeys: postsResult.fileKeys },
-          ),
+        this.fileClient.send(
+          { cmd: 'files.delete' },
+          { fileKeys: postsResult.fileKeys },
+        ),
       ).catch((err) => {
         console.error(
-            'Failed to cleanup storage files while deleting account:',
-            err,
+          'Failed to cleanup storage files while deleting account:',
+          err,
         );
       });
 
       const authResult = await firstValueFrom(
-          this.authClient
-              .send<{ deleted: boolean; avatarFileKey?: string | null }>(
-                  { cmd: 'auth.delete-account' },
-                  { userId },
-              )
-              .pipe(
-                  catchError((error) => {
-                    if (error?.statusCode === 404) {
-                      return throwError(
-                          () => new NotFoundException(error.message || 'User not found'),
-                      );
-                    }
+        this.authClient
+          .send<{ deleted: boolean; avatarFileKey?: string | null }>(
+            { cmd: 'auth.delete-account' },
+            { userId },
+          )
+          .pipe(
+            catchError((error) => {
+              if (error?.statusCode === 404) {
+                return throwError(
+                  () =>
+                    new NotFoundException(error.message || 'User not found'),
+                );
+              }
 
-                    return throwError(() => new InternalServerErrorException());
-                  }),
-              ),
+              return throwError(() => new InternalServerErrorException());
+            }),
+          ),
       );
 
       if (authResult.avatarFileKey) {
         await firstValueFrom(
-            this.fileClient.send(
-                { cmd: 'files.delete' },
-                { fileKeys: [authResult.avatarFileKey] },
-            ),
+          this.fileClient.send(
+            { cmd: 'files.delete' },
+            { fileKeys: [authResult.avatarFileKey] },
+          ),
         ).catch((err) => {
           console.error(
-              'Failed to cleanup avatar while deleting account:',
-              err,
+            'Failed to cleanup avatar while deleting account:',
+            err,
           );
         });
       }
@@ -183,19 +184,17 @@ export class DatabaseController {
 
     // 3. Удаляем самого пользователя (девайсы, токены и OAuth удалятся каскадом)
     await firstValueFrom(
-        this.authClient
-            .send({ cmd: 'auth.delete-account' }, { userId })
-            .pipe(
-                catchError((error) => {
-                  if (error?.statusCode === 404) {
-                    return throwError(
-                        () => new NotFoundException(error.message || 'User not found'),
-                    );
-                  }
+      this.authClient.send({ cmd: 'auth.delete-account' }, { userId }).pipe(
+        catchError((error) => {
+          if (error?.statusCode === 404) {
+            return throwError(
+              () => new NotFoundException(error.message || 'User not found'),
+            );
+          }
 
-                  return throwError(() => new InternalServerErrorException());
-                }),
-            ),
+          return throwError(() => new InternalServerErrorException());
+        }),
+      ),
     );
   }
 }

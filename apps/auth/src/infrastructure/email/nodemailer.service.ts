@@ -22,8 +22,7 @@ export class NodemailerService {
         pass: SMTP_PASSWORD,
       },
       tls: {
-        rejectUnauthorized:
-          process.env.SMTP_REJECT_UNAUTHORIZED !== 'false',
+        rejectUnauthorized: process.env.SMTP_REJECT_UNAUTHORIZED !== 'false',
       },
     });
   }
@@ -36,8 +35,7 @@ export class NodemailerService {
       throw new Error('API_URL or SMTP_FROM is not configured');
     }
 
-    const verificationUrl =
-      `${apiUrl}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`;
+    const verificationUrl = `${apiUrl}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`;
 
     await this.transporter.sendMail({
       from,
